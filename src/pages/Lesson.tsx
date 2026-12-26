@@ -1,12 +1,14 @@
-import { Suspense, use, useEffect } from 'react';
+import { Suspense, use, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { Arrival } from '../components/Arrival.tsx';
 import { Markdown } from '../components/Markdown.tsx';
 import { FillBlock, OrderBlock, PredictBlock, QuizBlock, SolvedMark } from '../components/Questions.tsx';
+import { Bullet, lineColor } from '../components/Signs.tsx';
 import { Terminal } from '../components/Terminal.tsx';
 import { ExerciseBlock, LiveExample } from '../components/Workbench.tsx';
 import type { Activity, Block, TrackMeta } from '../content/types.ts';
 import { isActivity } from '../content/types.ts';
-import { findTrack, loadLesson } from '../lib/catalog.ts';
+import { findTrack, loadLesson, minutesCount } from '../lib/catalog.ts';
 import { progress, useProgress } from '../lib/progress.ts';
 import { sims } from '../sims/Sims.tsx';
 import { NotFound } from './NotFound.tsx';
@@ -57,6 +59,7 @@ function LessonBody({ track, id }: { track: TrackMeta; id: string }) {
   const index = track.lessons.findIndex((l) => l.id === id);
   const next = track.lessons[index + 1];
   const previous = track.lessons[index - 1];
+  const [arrived, setArrived] = useState(false);
   const solvedCount = lesson.activities.filter((a) => solved[`${key}#${a}`]).length;
 
   useEffect(() => progress.open(key), [key]);
@@ -64,26 +67,35 @@ function LessonBody({ track, id }: { track: TrackMeta; id: string }) {
   return (
     <article>
       <title>{`${lesson.title} - ${track.name}`}</title>
-      <h1>{lesson.title}</h1>
-      <p className="lead">{lesson.summary}</p>
+      <header className="station-head night">
+        <p className="where"><Bullet track={track} /> <Link to={`/t/${track.id}`}>خط {track.name}</Link> <span>المحطة {index + 1} من {track.lessons.length}</span> <span>{minutesCount(lesson.minutes)}</span></p>
+        <h1>{lesson.title}</h1>
+        <p className="lead">{lesson.summary}</p>
+        <nav className="between" aria-label="المحطات المجاورة">
+          {previous ? <Link to={`/t/${track.id}/${previous.id}`} className={done[`${track.id}/${previous.id}`] ? 'lit' : undefined}><span className="visually-hidden">السابقة: </span>{previous.title}</Link> : <span />}
+          <strong className={done[key] ? 'lit' : undefined}>{done[key] ? 'محطة مضاءة' : 'أنت هنا'}</strong>
+          {next ? <Link to={`/t/${track.id}/${next.id}`} className={done[`${track.id}/${next.id}`] ? 'lit' : undefined}><span className="visually-hidden">التالية: </span>{next.title}</Link> : <span />}
+        </nav>
+      </header>
       {lesson.blocks.map((block, i) => <BlockView key={`${key}-${i}`} block={block} lesson={key} />)}
       <footer className="lesson-end">
         {lesson.activities.length > 0 && <p>حللت {solvedCount} من {lesson.activities.length} في هذا الدرس.</p>}
         <div className="actions">
           <button
             type="button"
-            className="primary"
+            className="primary big"
             onClick={() => {
+              if (done[key]) return navigate(next ? `/t/${track.id}/${next.id}` : `/t/${track.id}`);
               progress.finish(key);
-              navigate(next ? `/t/${track.id}/${next.id}` : `/t/${track.id}`);
+              setArrived(true);
             }}
           >
-            {next ? `أنهيت الدرس، التالي: ${next.title}` : 'أنهيت آخر درس في المسار'}
+            {!done[key] ? 'أنهيت الدرس، أضئ المحطة' : next ? `المحطة التالية: ${next.title}` : `عُد إلى خط ${track.name}`}
           </button>
-          {previous && <Link className="button" to={`/t/${track.id}/${previous.id}`}>السابق: {previous.title}</Link>}
-          {done[key] && <button type="button" onClick={() => progress.reopen(key)}>علّمه كغير منتهٍ</button>}
+          {done[key] && <button type="button" onClick={() => progress.reopen(key)}>أطفئ المحطة لأعيد الدرس</button>}
         </div>
       </footer>
+      {arrived && <Arrival track={track} lesson={lesson} next={next} onClose={() => setArrived(false)} />}
     </article>
   );
 }
@@ -96,18 +108,17 @@ export function LessonPage() {
   const stops = (
     <ol className="stops small">
       {track.lessons.map((l) => (
-        <li key={l.id} className={done[`${track.id}/${l.id}`] ? 'done' : undefined}>
+        <li key={l.id} className={done[`${track.id}/${l.id}`] ? 'lit' : undefined}>
           <Link to={`/t/${track.id}/${l.id}`} aria-current={l.id === lesson ? 'page' : undefined}>{l.title}</Link>
         </li>
       ))}
     </ol>
   );
   return (
-    <main className="lesson" style={{ '--line': track.color } as React.CSSProperties}>
-      <nav aria-label={`دروس ${track.name}`}>
-        <Link className="back" to={`/t/${track.id}`}>مسار {track.name}</Link>
+    <main className="lesson" style={lineColor(track)}>
+      <nav aria-label={`محطات خط ${track.name}`}>
         <div className="wide-only">{stops}</div>
-        <details key={lesson} className="narrow-only"><summary>كل دروس المسار</summary>{stops}</details>
+        <details key={lesson} className="narrow-only"><summary>كل محطات الخط</summary>{stops}</details>
       </nav>
       <Suspense key={lesson} fallback={<p className="quiet" role="status">نفتح الدرس…</p>}>
         <LessonBody track={track} id={lesson} />
