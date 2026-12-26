@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { dateKey } from './streak.ts';
 
 const KEY = 'lc:progress';
 
@@ -11,11 +12,13 @@ interface Progress {
   missed: Record<string, number>;
   /** The learner's last code for each exercise. */
   code: Record<string, string>;
+  /** Local dates (YYYY-MM-DD) on which something was solved or finished. */
+  days: string[];
   /** Last opened "track/lesson". */
   last?: string;
 }
 
-const empty = (): Progress => ({ done: {}, solved: {}, missed: {}, code: {} });
+const empty = (): Progress => ({ done: {}, solved: {}, missed: {}, code: {}, days: [] });
 
 function read(): Progress {
   try {
@@ -59,11 +62,17 @@ const without = <T,>(record: Record<string, T>, key: string) => {
   return rest;
 };
 
+/** Learning counts for today once something is solved or finished. Opening a page does not. */
+const today = () => {
+  const key = dateKey(new Date());
+  return state.days.includes(key) ? state.days : [...state.days, key];
+};
+
 export const progress = {
   open: (lesson: string) => update({ last: lesson }),
-  finish: (lesson: string) => update({ done: { ...state.done, [lesson]: true } }),
+  finish: (lesson: string) => update({ done: { ...state.done, [lesson]: true }, days: today() }),
   reopen: (lesson: string) => update({ done: without(state.done, lesson) }),
-  solve: (activity: string) => update({ solved: { ...state.solved, [activity]: true }, missed: without(state.missed, activity) }),
+  solve: (activity: string) => update({ solved: { ...state.solved, [activity]: true }, missed: without(state.missed, activity), days: today() }),
   miss: (activity: string) => update({ missed: { ...state.missed, [activity]: (state.missed[activity] ?? 0) + 1 } }),
   saveCode: (activity: string, code: string) => update({ code: { ...state.code, [activity]: code } }),
   clearCode: (activity: string) => update({ code: without(state.code, activity) }),
