@@ -25,7 +25,7 @@
 .station.lit .hit { fill: color-mix(in srgb, var(--lamp) 35%, transparent); }
 .station.here .dot { fill: #fff; stroke: var(--lamp); stroke-width: 4; }
 .pulse { fill: none; stroke: var(--lamp); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: pulse 2.2s ease-out infinite; }
-.sign text { font: 700 17px var(--display); }
+.sign text { font: 700 17px var(--display); direction: rtl; }
 .sign rect { stroke: transparent; stroke-width: 3; transition: stroke 0.18s; }
 .sign:hover rect, .sign:focus-visible rect { stroke: #fff; }
 .tip { position: absolute; z-index: 3; translate: -50% calc(-100% - 16px); display: grid; direction: rtl; inline-size: max-content; max-inline-size: 16rem; padding: 0.5rem 0.9rem; border-radius: 10px; background: #fff; color: #0c2b31; line-height: 1.6; text-align: center; pointer-events: none; }

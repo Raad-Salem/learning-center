@@ -3,6 +3,7 @@
   { "id": "html", "code": "H", "name": "HTML", "tagline": "بنية الصفحة من أول وسم حتى النماذج والوصولية", "color": "#FF7A45", "after": ["start"] },
   { "id": "css", "code": "C", "name": "CSS", "tagline": "التنسيق والتخطيط والتجاوب مع كل الشاشات", "color": "#B58BFF", "after": ["html"] },
   { "id": "js", "code": "JS", "name": "JavaScript", "tagline": "البرمجة من الصفر حتى التعامل مع الـ APIs", "color": "#FFD43B", "after": ["css"] },
+  { "id": "git", "code": "G", "name": "Git وGitHub", "tagline": "احفظ كل نسخة من عملك وشاركه، مع Terminal للتدريب", "color": "#E86BF0", "after": ["start"] },
   { "id": "ts", "code": "TS", "name": "TypeScript", "tagline": "أنواع تكشف الأخطاء قبل تشغيل الكود", "color": "#5B9DFF", "after": ["js"] },
   { "id": "react", "code": "R", "name": "React", "tagline": "واجهات تفاعلية من مكوّنات صغيرة", "color": "#3ED5EE", "after": ["ts"] },
   { "id": "native", "code": "RN", "name": "React Native", "tagline": "تطبيقات موبايل بنفس أفكار React", "color": "#4ADE9C", "after": ["react"] },
