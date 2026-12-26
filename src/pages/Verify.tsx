@@ -3,6 +3,7 @@ import type { Exercise } from '../content/types.ts';
 import { engines } from '../engines/index.ts';
 import type { LogLine, RunResult } from '../engines/types.ts';
 import { loadLesson, tracks } from '../lib/catalog.ts';
+import { browserKnows, lintPage } from '../lib/lint.ts';
 
 interface Report {
   key: string;
@@ -13,6 +14,9 @@ const outcome = (r: RunResult) =>
   r.error ? `سطر ${r.error.line ?? '؟'}: ${r.error.message}` : r.tests.filter((t) => !t.ok).map((t) => `${t.name}: ${t.message ?? 'false'}`).join(' | ');
 const passed = (r: RunResult) => !r.error && r.tests.length > 0 && r.tests.every((t) => t.ok);
 
+/** Our own pages must not trigger the advice we give learners. */
+const advice = (engineId: Exercise['engine'], code: string) => (engineId === 'html' ? lintPage(code, browserKnows).map((n) => `ملاحظة على سطر ${n.line}: ${n.text}`).join(' | ') : '');
+
 /** Every reference solution must pass its own checks, and no starter may pass before the learner writes anything. */
 async function verify(exercise: Exercise): Promise<string | undefined> {
   const engine = await engines[exercise.engine].load();
@@ -21,6 +25,7 @@ async function verify(exercise: Exercise): Promise<string | undefined> {
   if (!passed(good)) return `الحل لا ينجح: ${outcome(good) || 'لا توجد شروط'}`;
   const start = await engine({ ...base, code: exercise.starter });
   if (passed(start)) return 'كود البداية ينجح قبل أي تعديل';
+  return advice(exercise.engine, exercise.solution) || undefined;
 }
 
 async function verifyLive(engineId: Exercise['engine'], code: string): Promise<string | undefined> {
@@ -29,6 +34,7 @@ async function verifyLive(engineId: Exercise['engine'], code: string): Promise<s
   const result = await engine({ code, setup: engineId === 'ios' ? code : '', check: '', solution: '', onLog: (l: LogLine) => { if (l.level === 'error' && engineId !== 'js' && engineId !== 'ios') errors.push(l.text); } });
   if (result.error) return `المثال يفشل: ${outcome(result)}`;
   if (errors.length) return `المثال يطبع خطأ: ${errors[0]}`;
+  return advice(engineId, code) || undefined;
 }
 
 /** The answer we show for "what does this print?" has to be what the code really prints. */

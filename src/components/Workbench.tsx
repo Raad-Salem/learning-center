@@ -3,6 +3,7 @@ import type { EngineId, Exercise } from '../content/types.ts';
 import { engines } from '../engines/index.ts';
 import type { LogLine, ResultTable, RunResult } from '../engines/types.ts';
 import { explain } from '../lib/explain.ts';
+import { browserKnows, lintPage, type Note } from '../lib/lint.ts';
 import { progress, useProgress } from '../lib/progress.ts';
 import { Editor } from './Editor.tsx';
 import { Markdown } from './Markdown.tsx';
@@ -18,6 +19,8 @@ export function useRunner(source: Source, code: string) {
   const [result, setResult] = useState<RunResult>();
   const [status, setStatus] = useState<string>();
   const [busy, setBusy] = useState(false);
+  /** Pages only: mistakes the browser skipped without saying anything. */
+  const [notes, setNotes] = useState<Note[]>([]);
   const turn = useRef(0);
 
   const run = async (checking: boolean): Promise<RunResult> => {
@@ -36,7 +39,10 @@ export function useRunner(source: Source, code: string) {
         onLog: (line) => current() && setLogs((all) => (all.length < 500 ? [...all, line] : all)),
         onStatus: (message) => current() && setStatus(message),
       });
-      if (current()) setResult(outcome);
+      if (current()) {
+        setResult(outcome);
+        if (engineId === 'html') setNotes(lintPage(code, browserKnows));
+      }
       return outcome;
     } catch (error) {
       const failed: RunResult = { error: { message: `تعذّر تشغيل الكود: ${(error as Error).message}` }, tests: [] };
@@ -50,7 +56,7 @@ export function useRunner(source: Source, code: string) {
     }
   };
 
-  return { engineId, code, info, preview, logs, result, status, busy, run };
+  return { engineId, code, info, preview, logs, result, status, busy, notes, run };
 }
 
 export function Table({ table }: { table: ResultTable }) {
@@ -79,7 +85,7 @@ export function Explained({ engine, message, code }: { engine: EngineId; message
 }
 
 export function Output({ runner }: { runner: Runner }) {
-  const { engineId, code, info, preview, logs, result, status } = runner;
+  const { engineId, code, info, preview, logs, result, status, notes } = runner;
   const failure = result?.error?.message ?? logs.findLast((line) => line.level === 'error')?.text;
   const nothing = !logs.length && !result?.error && !result?.tables?.length;
   return (
@@ -93,6 +99,12 @@ export function Output({ runner }: { runner: Runner }) {
         </p>
       )}
       {failure && <Explained engine={engineId} message={failure} code={code} />}
+      {notes.length > 0 && (
+        <div className="explained">
+          <strong>المتصفح لم يشتكِ، لكن راجع:</strong>
+          <ul>{notes.map((note) => <li key={note.line + note.text}>سطر {note.line}: <Markdown inline text={note.text} /></li>)}</ul>
+        </div>
+      )}
       {logs.length > 0 && (
         <div className="console" dir="ltr" role="log" aria-label="مخرجات الكود">
           {logs.map((line, i) => <pre key={i} className={line.level} dir="auto">{line.text || ' '}</pre>)}
