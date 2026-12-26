@@ -1,74 +1,105 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { MetroMap } from '../components/MetroMap.tsx';
-import { findTrack, inkOn, lessonsCount, routes, tracks } from '../lib/catalog.ts';
-import { useProgress } from '../lib/progress.ts';
+import { Bullet, lineColor, Strip, WeekLamps } from '../components/Signs.tsx';
 import type { TrackMeta } from '../content/types.ts';
+import { daysCount, findTrack, lessonsCount, routes, tracks } from '../lib/catalog.ts';
+import { litOn, nextOf, resumeAt, total } from '../lib/journey.ts';
+import { useProgress } from '../lib/progress.ts';
+import { streak } from '../lib/streak.ts';
 
-export function LineSign({ track }: { track: TrackMeta }) {
-  return <span className="line-sign" style={{ background: track.color, color: inkOn(track.color) }}>{track.name}</span>;
+const groups = [
+  { title: 'من أول صفحة إلى تطبيق كامل', note: 'ستة خطوط متصلة. امشِ فيها بالترتيب.', ids: ['html', 'css', 'js', 'ts', 'react', 'native'] },
+  { title: 'خطوط تتفرع منها', note: 'بيانات، وظهور في البحث، وسرعة، وتحمّل.', ids: ['sql', 'xml', 'seo', 'perf', 'lb'] },
+  { title: 'خطوط مستقلة', note: 'لا تحتاج شيئًا قبلها.', ids: ['python', 'java', 'ccna'] },
+];
+
+function LineCard({ track, step }: { track: TrackMeta; step?: number }) {
+  const { done } = useProgress();
+  const lit = litOn(track, done);
+  return (
+    <li>
+      <Link to={`/t/${track.id}`} className="line-card" style={lineColor(track)}>
+        <Bullet track={track} />
+        <strong>{step && <span className="visually-hidden">الخطوة {step}: </span>}{track.name}</strong>
+        <small>{lit === track.lessons.length ? 'الخط مضاء بالكامل' : lit ? `أضأت ${lit} من ${track.lessons.length}` : lessonsCount(track.lessons.length)}</small>
+        <span className="tagline">{track.tagline}</span>
+        <Strip track={track} />
+      </Link>
+    </li>
+  );
 }
 
 export function Home() {
-  const { done, last } = useProgress();
+  const { done, solved, days, last } = useProgress();
   const [goal, setGoal] = useState<string>();
   const route = routes.find((r) => r.id === goal);
-  const listed = route ? route.tracks.map((id) => findTrack(id)!) : tracks;
-  const nextOf = (track: TrackMeta) => track.lessons.find((l) => !done[`${track.id}/${l.id}`]);
-  const start = route && listed.find(nextOf);
-  const [lastTrackId, lastId] = last?.split('/') ?? [];
-  const lastTrack = findTrack(lastTrackId);
-  // The last opened lesson, or the next one in its track if that one is already finished.
-  const resume = lastTrack && (lastTrack.lessons.find((l) => l.id === lastId && !done[last!]) ?? nextOf(lastTrack));
+  const lit = tracks.reduce((sum, track) => sum + litOn(track, done), 0);
+  const resume = resumeAt(done, last);
+  const started = lit > 0 || resume;
+  const first = tracks[0]!;
+  const start = route?.tracks.map((id) => findTrack(id)!).find((track) => nextOf(track, done));
+  const inARow = streak(days);
 
   return (
     <main className="home">
-      <div className="intro">
-        <h1>كل خط مهارة، وكل محطة درس</h1>
-        <p>
-          اقرأ شرحًا قصيرًا، ثم اكتب الكود وشغّله هنا في المتصفح. لا تحتاج تثبيت أي برنامج ولا حسابًا.
-        </p>
-        {resume && (
-          <Link className="button primary" to={`/t/${lastTrack.id}/${resume.id}`}>تابع درس: {resume.title}</Link>
-        )}
-      </div>
-
-      <fieldset className="goals">
-        <legend>ما وجهتك؟</legend>
-        <label><input type="radio" name="goal" checked={!goal} onChange={() => setGoal(undefined)} /><span>كل الخطوط</span></label>
-        {routes.map((r) => (
-          <label key={r.id}><input type="radio" name="goal" checked={goal === r.id} onChange={() => setGoal(r.id)} /><span>{r.name}</span></label>
-        ))}
-      </fieldset>
-      {route && (
-        <p className="route-note">
-          {route.why}{' '}
-          {start && <Link to={`/t/${start.id}/${nextOf(start)!.id}`}>ابدأ من {start.name}</Link>}
-        </p>
-      )}
-
-      <div className="map-sheet"><MetroMap route={route?.tracks} /></div>
-
-      <section aria-label="قائمة المسارات">
-        <h2>{route ? 'محطات رحلتك بالترتيب' : 'كل المسارات'}</h2>
-        <ol className="lines">
-          {listed.map((track) => {
-            const finished = track.lessons.filter((l) => done[`${track.id}/${l.id}`]).length;
-            return (
-              <li key={track.id}>
-                <Link to={`/t/${track.id}`}>
-                  <LineSign track={track} />
-                  <span className="tagline">{track.tagline}</span>
-                  <span className="strip" aria-hidden="true" style={{ '--line': track.color } as React.CSSProperties}>
-                    {track.lessons.map((l) => <i key={l.id} className={done[`${track.id}/${l.id}`] ? 'done' : undefined} />)}
-                  </span>
-                  <span className="quiet">{finished ? `أنهيت ${finished} من ${track.lessons.length}` : lessonsCount(track.lessons.length)}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+      <section className="hero night">
+        <div className="hero-text">
+          <h1>أضئ خريطتك، محطة محطة</h1>
+          {started ? (
+            <p>أضأت {lit} من {total} محطة{inARow > 1 && <>، وأنت تتعلّم منذ {daysCount(inARow)} على التوالي</>}.</p>
+          ) : (
+            <p>كل خط مهارة، وكل محطة درس قصير: تقرأ، ثم تكتب الكود وتشغّله هنا. تنهي الدرس فتضيء محطته. بلا حساب وبلا تكلفة.</p>
+          )}
+          <div className="actions">
+            {resume ? (
+              <Link className="button primary big" to={`/t/${resume.track.id}/${resume.lesson.id}`}>تابع درس: {resume.lesson.title}</Link>
+            ) : (
+              <Link className="button primary big" to={`/t/${first.id}/${nextOf(first, done)?.id ?? first.lessons[0]!.id}`}>ابدأ من أول محطة</Link>
+            )}
+            <Link className="button big" to="/review">اختبر معلوماتك</Link>
+          </div>
+        </div>
+        <MetroMap route={route?.tracks} />
+        <fieldset className="choices goals">
+          <legend>إلى أين تريد أن تصل؟</legend>
+          <label><input type="radio" name="goal" checked={!goal} onChange={() => setGoal(undefined)} /><span>كل الخطوط</span></label>
+          {routes.map((r) => (
+            <label key={r.id}><input type="radio" name="goal" checked={goal === r.id} onChange={() => setGoal(r.id)} /><span>{r.name}</span></label>
+          ))}
+        </fieldset>
       </section>
+
+      {route ? (
+        <section className="lines-group" aria-live="polite">
+          <h2>رحلتك: {route.name}</h2>
+          <p className="quiet">{route.why} {start && <Link to={`/t/${start.id}/${nextOf(start, done)!.id}`}>ابدأ من {start.name}</Link>}</p>
+          <ol className="line-cards">{route.tracks.map((id, i) => <LineCard key={id} track={findTrack(id)!} step={i + 1} />)}</ol>
+        </section>
+      ) : (
+        <>
+          {started && (
+            <section className="today">
+              <div>
+                <h2>أسبوعك</h2>
+                <p className="quiet">{inARow ? `${daysCount(inARow)} على التوالي. درس واحد اليوم يكفي لتستمر.` : 'حلّ تمرينًا أو أنهِ درسًا ليضيء يومك.'}</p>
+              </div>
+              <WeekLamps />
+              <dl>
+                <div><dt>المحطات المضاءة</dt><dd>{lit}</dd></div>
+                <div><dt>التمارين والأسئلة المحلولة</dt><dd>{Object.keys(solved).length}</dd></div>
+              </dl>
+            </section>
+          )}
+          {groups.map((group) => (
+            <section key={group.title} className="lines-group">
+              <h2>{group.title}</h2>
+              <p className="quiet">{group.note}</p>
+              <ul className="line-cards">{group.ids.map((id) => <LineCard key={id} track={findTrack(id)!} />)}</ul>
+            </section>
+          ))}
+        </>
+      )}
     </main>
   );
 }

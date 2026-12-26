@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { inkOn, tracks } from '../lib/catalog.ts';
+import { inkOn, minutesCount, tracks } from '../lib/catalog.ts';
+import { resumeAt } from '../lib/journey.ts';
 import { useProgress } from '../lib/progress.ts';
 
 type Point = [number, number];
@@ -12,23 +14,26 @@ interface Layout {
   joins?: [Point, Point][];
 }
 
-// Drawn by hand on a 1200 × 600 sheet. Learning flows right to left, like the text.
+// Drawn by hand. Learning flows right to left, like the text, and the top right stays empty for the headline.
+const WIDTH = 1200;
+const HEIGHT = 730;
 const layout: Record<string, Layout> = {
-  html: { path: [[1150, 80], [800, 80]], sign: [1104, 46] },
-  css: { path: [[765, 80], [675, 170], [560, 170]], sign: [782, 138], joins: [[[800, 80], [765, 80]]] },
-  js: { path: [[525, 170], [455, 240], [150, 240], [60, 330], [60, 370]], sign: [440, 274], joins: [[[560, 170], [525, 170]]] },
-  ts: { path: [[60, 405], [60, 460], [110, 510], [230, 510]], sign: [182, 474], joins: [[[60, 370], [60, 405]]] },
-  react: { path: [[265, 510], [500, 510]], sign: [400, 546], joins: [[[230, 510], [265, 510]]] },
-  native: { path: [[535, 510], [580, 555], [790, 555]], sign: [686, 521], joins: [[[500, 510], [535, 510]]] },
-  sql: { path: [[290, 205], [290, 140], [230, 80], [70, 80]], sign: [120, 114], joins: [[[290, 240], [290, 205]]] },
-  xml: { path: [[1050, 115], [1050, 170], [1010, 210], [950, 210]], sign: [1090, 186], joins: [[[1050, 80], [1050, 115]]] },
-  seo: { path: [[880, 115], [880, 190], [820, 250], [690, 250]], sign: [752, 216], joins: [[[880, 80], [880, 115]]] },
-  perf: { path: [[330, 475], [330, 410], [390, 350], [520, 350]], sign: [462, 316], joins: [[[330, 510], [330, 475]]] },
-  lb: { path: [[555, 350], [660, 350], [740, 430]], sign: [632, 316], joins: [[[520, 350], [555, 350]], [[740, 430], [775, 430]]] },
-  ccna: { path: [[1150, 500], [900, 500], [830, 430], [775, 430]], sign: [1096, 534] },
-  java: { path: [[1150, 410], [920, 410]], sign: [1104, 444] },
-  python: { path: [[1150, 310], [920, 310]], sign: [1104, 344] },
+  html: { path: [[1150, 380], [800, 380]], sign: [1108, 346] },
+  css: { path: [[765, 380], [640, 380], [560, 300]], sign: [700, 414], joins: [[[800, 380], [765, 380]]] },
+  js: { path: [[535, 275], [450, 190], [170, 190], [80, 280], [80, 370]], sign: [360, 224], joins: [[[560, 300], [535, 275]]] },
+  ts: { path: [[80, 405], [80, 480], [140, 540], [260, 540]], sign: [200, 504], joins: [[[80, 370], [80, 405]]] },
+  react: { path: [[295, 540], [530, 540]], sign: [460, 574], joins: [[[260, 540], [295, 540]]] },
+  native: { path: [[565, 540], [645, 620], [820, 620]], sign: [752, 654], joins: [[[530, 540], [565, 540]]] },
+  sql: { path: [[310, 155], [310, 130], [270, 90], [70, 90]], sign: [130, 124], joins: [[[310, 190], [310, 155]]] },
+  xml: { path: [[1050, 415], [1050, 460], [1010, 500], [930, 500]], sign: [964, 466], joins: [[[1050, 380], [1050, 415]]] },
+  seo: { path: [[880, 415], [880, 450], [830, 500], [760, 500]], sign: [790, 466], joins: [[[880, 380], [880, 415]]] },
+  perf: { path: [[400, 505], [400, 460], [440, 420], [560, 420]], sign: [486, 386], joins: [[[400, 540], [400, 505]]] },
+  lb: { path: [[595, 420], [625, 420], [745, 540], [860, 540]], sign: [790, 574], joins: [[[560, 420], [595, 420]], [[860, 540], [895, 575]]] },
+  ccna: { path: [[1150, 660], [980, 660], [895, 575]], sign: [1106, 694] },
+  python: { path: [[480, 640], [120, 640]], sign: [540, 640] },
+  java: { path: [[480, 694], [120, 694]], sign: [532, 694] },
 };
+const river: Point[] = [[-40, 312], [230, 312], [345, 427], [345, 470], [640, 765]];
 
 /** Spreads n points evenly along a bent line. */
 export function stationsOn(path: Point[], n: number): Point[] {
@@ -49,40 +54,67 @@ export function stationsOn(path: Point[], n: number): Point[] {
 
 const draw = (path: Point[]) => `M${path.map((p) => p.join(' ')).join('L')}`;
 
+// The lines draw themselves on the first look at the map, not on every return to it.
+let seen = false;
+
 export function MetroMap({ route }: { route?: string[] }) {
   const { done, last } = useProgress();
+  const [tip, setTip] = useState<{ at: Point; title: string; note: string }>();
+  const [entering] = useState(() => !seen);
+  useEffect(() => {
+    seen = true;
+  }, []);
   const shown = (id: string) => !route || route.includes(id);
+  const resume = resumeAt(done, last);
+  const here = resume ? `${resume.track.id}/${resume.lesson.id}` : `${tracks[0]!.id}/${tracks[0]!.lessons[0]!.id}`;
   return (
-    <svg className="metro" viewBox="0 0 1200 600" role="group" aria-label="خريطة المسارات">
-      <g className="corridors">
-        {tracks.flatMap((track) => (layout[track.id]?.joins ?? []).map((join, i) => <path key={track.id + i} d={draw(join)} className={shown(track.id) ? undefined : 'off'} />))}
-      </g>
-      {tracks.map((track) => {
-        const line = layout[track.id];
-        if (!line) return null;
-        const width = track.name.length * 9.5 + 28;
-        return (
-          <g key={track.id} className={shown(track.id) ? 'line' : 'line off'} style={{ '--line': track.color } as React.CSSProperties}>
-            <path className="rail" d={draw(line.path)} />
-            {stationsOn(line.path, track.lessons.length).map(([x, y], i) => {
-              const lesson = track.lessons[i]!;
-              const key = `${track.id}/${lesson.id}`;
-              const state = done[key] ? 'done' : last === key ? 'here' : '';
-              return (
-                <Link key={key} to={`/t/${key}`} className={`station ${state}`} aria-label={`${track.name}: ${lesson.title}${done[key] ? ' (منتهٍ)' : ''}`}>
-                  <title>{`${lesson.title}${done[key] ? ' (منتهٍ)' : ''}`}</title>
-                  <circle cx={x} cy={y} r="11" className="hit" />
-                  <circle cx={x} cy={y} r={state === 'here' ? 8 : 5.5} className="dot" />
-                </Link>
-              );
-            })}
-            <Link to={`/t/${track.id}`} className="sign">
-              <rect x={line.sign[0] - width / 2} y={line.sign[1] - 14} width={width} height="28" rx="6" fill={track.color} />
-              <text x={line.sign[0]} y={line.sign[1] + 5} textAnchor="middle" fill={inkOn(track.color)}>{track.name}</text>
-            </Link>
-          </g>
-        );
-      })}
-    </svg>
+    <div className={entering ? 'map entering' : 'map'} onMouseLeave={() => setTip(undefined)}>
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label="خريطة المسارات">
+        <path className="river" d={draw(river)} />
+        <g className="corridors">
+          {tracks.flatMap((track) => (layout[track.id]?.joins ?? []).map((join, i) => <path key={track.id + i} d={draw(join)} className={shown(track.id) ? undefined : 'off'} />))}
+        </g>
+        {tracks.map((track, order) => {
+          const line = layout[track.id];
+          if (!line) return null;
+          const width = track.name.length * 9.8 + 30;
+          return (
+            <g key={track.id} className={shown(track.id) ? 'line' : 'line off'} style={{ '--line': track.color, '--order': order } as React.CSSProperties}>
+              <path className="rail" d={draw(line.path)} pathLength={1} />
+              {stationsOn(line.path, track.lessons.length).map((at, i) => {
+                const lesson = track.lessons[i]!;
+                const key = `${track.id}/${lesson.id}`;
+                const show = () => setTip({ at, title: lesson.title, note: done[key] ? 'محطة مضاءة' : minutesCount(lesson.minutes) });
+                return (
+                  <Link
+                    key={key}
+                    to={`/t/${key}`}
+                    className={`station${done[key] ? ' lit' : ''}${key === here ? ' here' : ''}`}
+                    aria-label={`${track.name}: ${lesson.title}${done[key] ? ' (مضاءة)' : ''}`}
+                    // Tab moves between the 14 lines. Every lesson is also on its line's page, one step away.
+                    tabIndex={-1}
+                    onMouseEnter={show}
+                  >
+                    {key === here && <circle cx={at[0]} cy={at[1]} r="9" className="pulse" />}
+                    <circle cx={at[0]} cy={at[1]} r="11" className="hit" />
+                    <circle cx={at[0]} cy={at[1]} r={key === here ? 8 : 6} className="dot" />
+                  </Link>
+                );
+              })}
+              <Link to={`/t/${track.id}`} className="sign">
+                <rect x={line.sign[0] - width / 2} y={line.sign[1] - 15} width={width} height="30" rx="7" fill={track.color} />
+                <text x={line.sign[0]} y={line.sign[1] + 6} textAnchor="middle" fill={inkOn(track.color)}>{track.name}</text>
+              </Link>
+            </g>
+          );
+        })}
+      </svg>
+      {tip && (
+        <p className="tip" aria-hidden="true" style={{ left: `${(tip.at[0] / WIDTH) * 100}%`, top: `${(tip.at[1] / HEIGHT) * 100}%` }}>
+          <strong>{tip.title}</strong>
+          <span>{tip.note}</span>
+        </p>
+      )}
+    </div>
   );
 }
