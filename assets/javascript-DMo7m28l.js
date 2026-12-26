@@ -1,4 +1,4 @@
-import{t}from"./esm-BUcTPXAT.js";import{t as e}from"./harness-C37iJJ0h.js";var n=6e3,r=`
+import{t}from"./esm-cwLJZIe4.js";import{t as e}from"./harness-C37iJJ0h.js";var n=6e3,r=`
 globalThis.__lcPost = (message) => postMessage(message);
 ${e}
 const AsyncFunction = (async () => {}).constructor;
