@@ -1,10 +1,10 @@
 import { Suspense, use, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { Bullet, lineColor } from '../components/Signs.tsx';
 import type { Activity, TrackMeta } from '../content/types.ts';
 import { isActivity } from '../content/types.ts';
 import { findTrack, loadLesson, tracks } from '../lib/catalog.ts';
 import { useProgress } from '../lib/progress.ts';
-import { LineSign } from './Home.tsx';
 import { ActivityBlock } from './Lesson.tsx';
 import { NotFound } from './NotFound.tsx';
 
@@ -69,6 +69,9 @@ function Round({ track, onAgain }: { track: TrackMeta; onAgain: () => void }) {
   const answered = question.key in first;
   return (
     <section>
+      <ol className="round" aria-hidden="true">
+        {questions.map((q, i) => <li key={q.key} className={q.key in first ? (first[q.key] ? 'lit' : 'missed') : i < at ? 'skipped' : i === at ? 'now' : undefined} />)}
+      </ol>
       <p className="quiet">السؤال {at + 1} من {questions.length}، من درس <Link to={`/t/${track.id}/${question.lesson}`}>{question.title}</Link></p>
       <ActivityBlock key={question.key} item={question.item} activity={question.key} onAnswer={(right) => setFirst((f) => (question.key in f ? f : { ...f, [question.key]: right }))} />
       <div className="actions">
@@ -91,15 +94,16 @@ export function Review() {
   if (!id) {
     return (
       <main className="track">
+        <title>مراجعة سريعة</title>
         <h1>مراجعة سريعة</h1>
-        <p>عشرة أسئلة من المسار الذي تختاره. ما أخطأت فيه سابقًا يظهر أولًا.</p>
-        <ul className="lines">
+        <p>اختر خطًا، وأجب عن عشرة أسئلة منه. ما أخطأت فيه سابقًا يظهر أولًا.</p>
+        <ul className="line-cards">
           {tracks.map((track) => (
             <li key={track.id}>
-              <Link to={`/review/${track.id}`}>
-                <LineSign track={track} />
-                <span className="tagline">{track.tagline}</span>
-                <span className="quiet">{weak[track.id] ? `أسئلة تحتاج مراجعة: ${weak[track.id]}` : 'لا أخطاء مسجّلة'}</span>
+              <Link to={`/review/${track.id}`} className="line-card" style={lineColor(track)}>
+                <Bullet track={track} />
+                <strong>{track.name}</strong>
+                <small>{weak[track.id] ? `أسئلة تحتاج مراجعة: ${weak[track.id]}` : 'لا أخطاء مسجّلة'}</small>
               </Link>
             </li>
           ))}
@@ -110,10 +114,9 @@ export function Review() {
   const track = findTrack(id);
   if (!track) return <NotFound />;
   return (
-    <main className="track narrow">
+    <main className="track narrow" style={lineColor(track)}>
       <title>{`مراجعة ${track.name}`}</title>
-      <LineSign track={track} />
-      <h1>مراجعة {track.name}</h1>
+      <h1><Bullet track={track} /> مراجعة {track.name}</h1>
       <Suspense fallback={<p className="quiet" role="status">نجمع الأسئلة…</p>}>
         <Round key={round} track={track} onAgain={() => setRound(round + 1)} />
       </Suspense>

@@ -1,0 +1,6 @@
+.round { list-style: none; padding: 0; margin-block-end: 1rem; display: flex; align-items: center; justify-content: space-between; block-size: 24px; background: linear-gradient(var(--line), var(--line)) center / 100% 8px no-repeat; }
+.round li { inline-size: 18px; block-size: 18px; border-radius: 50%; background: var(--surface); border: 3px solid var(--ink); }
+.round .lit { background: var(--lamp); }
+.round .missed { background: var(--bad); }
+.round .skipped { background: var(--rule); }
+.round .now { inline-size: 24px; block-size: 24px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--lamp) 55%, transparent); }
