@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { MetroMap } from '../components/MetroMap.tsx';
 import { Bullet, lineColor, Strip, WeekLamps } from '../components/Signs.tsx';
@@ -8,11 +8,25 @@ import { litOn, nextOf, resumeAt, total } from '../lib/journey.ts';
 import { useProgress } from '../lib/progress.ts';
 import { streak } from '../lib/streak.ts';
 
+const TryIt = lazy(() => import('../components/TryIt.tsx'));
+
 const groups = [
   { title: 'من أول صفحة إلى تطبيق كامل', note: 'ستة خطوط متصلة. امشِ فيها بالترتيب.', ids: ['html', 'css', 'js', 'ts', 'react', 'native'] },
   { title: 'خطوط تتفرع منها', note: 'بيانات، وظهور في البحث، وسرعة، وتحمّل.', ids: ['sql', 'xml', 'seo', 'perf', 'lb'] },
   { title: 'خطوط مستقلة', note: 'لا تحتاج شيئًا قبلها.', ids: ['python', 'java', 'ccna'] },
 ];
+
+/** The editor is the heaviest part of the site, so it loads when the learner scrolls near it. */
+function WhenNear({ children }: { children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const watch = new IntersectionObserver(([entry]) => entry?.isIntersecting && setNear(true), { rootMargin: '300px' });
+    watch.observe(box.current!);
+    return () => watch.disconnect();
+  }, []);
+  return <div ref={box} className="when-near">{near && <Suspense fallback={<p className="quiet" role="status">نجهّز المحرر…</p>}>{children}</Suspense>}</div>;
+}
 
 function LineCard({ track, step }: { track: TrackMeta; step?: number }) {
   const { done } = useProgress();
@@ -78,7 +92,7 @@ export function Home() {
         </section>
       ) : (
         <>
-          {started && (
+          {started ? (
             <section className="today">
               <div>
                 <h2>أسبوعك</h2>
@@ -89,6 +103,12 @@ export function Home() {
                 <div><dt>المحطات المضاءة</dt><dd>{lit}</dd></div>
                 <div><dt>التمارين والأسئلة المحلولة</dt><dd>{Object.keys(solved).length}</dd></div>
               </dl>
+            </section>
+          ) : (
+            <section className="try-it">
+              <h2>جرّب قبل أن تركب</h2>
+              <p className="quiet">اكتب اسمك مكان «اكتب اسمك هنا»، ثم غيّر <code dir="ltr">gold</code> إلى <code dir="ltr">skyblue</code>. التذكرة تتغيّر أمامك.</p>
+              <WhenNear><TryIt /></WhenNear>
             </section>
           )}
           {groups.map((group) => (
