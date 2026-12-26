@@ -1,0 +1,1 @@
+function e(e,t){let n=[],r=(e,t)=>{try{let r=t();n.push({name:e,ok:r===!0,message:typeof r==`string`?r:void 0})}catch(t){n.push({name:e,ok:!1,message:t.message})}},i=(e,t)=>JSON.stringify(e)===JSON.stringify(t)||`المتوقَّع ${JSON.stringify(t)} والنتيجة ${JSON.stringify(e)}`,a=[`test`,`equal`,...Object.keys(t)];return Function(...a,e)(r,i,...Object.values(t)),n}export{e as t};
