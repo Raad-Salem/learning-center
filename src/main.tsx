@@ -18,6 +18,7 @@ const LessonPage = lazy(() => import('./pages/Lesson.tsx').then((m) => ({ defaul
 const Review = lazy(() => import('./pages/Review.tsx').then((m) => ({ default: m.Review })));
 const Lab = lazy(() => import('./pages/Lab.tsx').then((m) => ({ default: m.Lab })));
 const Challenges = lazy(() => import('./pages/Challenges.tsx').then((m) => ({ default: m.Challenges })));
+const Glossary = lazy(() => import('./pages/Glossary.tsx').then((m) => ({ default: m.Glossary })));
 const HtmlElements = lazy(() => import('./pages/HtmlElements.tsx').then((m) => ({ default: m.HtmlElements })));
 const Verify = import.meta.env.DEV ? lazy(() => import('./pages/Verify.tsx').then((m) => ({ default: m.Verify }))) : undefined;
 
@@ -67,7 +68,7 @@ function App() {
           <NavLink to="/lab"><Icon name="lab" />المختبر</NavLink>
           <NavLink to="/challenges"><Icon name="goal" />تحديات</NavLink>
           <NavLink to="/review"><Icon name="review" />مراجعة</NavLink>
-          <NavLink to="/html-elements"><Icon name="tag" />عناصر HTML</NavLink>
+          <NavLink to="/glossary"><Icon name="book" />مصطلحات</NavLink>
         </nav>
         {inARow > 0 && <p className="streak" title="أيام التعلّم على التوالي"><Icon name="lamp" /><span className="visually-hidden">أيام التعلّم على التوالي: </span>{daysCount(inARow)}</p>}
         <ThemeButton />
@@ -84,6 +85,7 @@ function App() {
           <Route path="/challenges" element={<Challenges />} />
           <Route path="/challenges/:set" element={<Challenges />} />
           <Route path="/challenges/:set/:number" element={<Challenges />} />
+          <Route path="/glossary" element={<Glossary />} />
           <Route path="/html-elements" element={<HtmlElements />} />
           {Verify && <Route path="/dev/verify" element={<Verify />} />}
           <Route path="*" element={<NotFound />} />

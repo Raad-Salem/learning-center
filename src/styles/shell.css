@@ -18,12 +18,12 @@
 .site-end a { color: var(--on-night) !important; }
 
 @media (max-width: 45rem) {
-  /* The three pages sit within reach of the thumb. */
+  /* The five pages sit within reach of the thumb. */
   .site nav {
     position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 4; justify-content: space-around; gap: 0;
     background: var(--night); border-block-start: 1px solid var(--night-rule); padding: 0.3rem 0.5rem max(0.3rem, env(safe-area-inset-bottom));
   }
-  .site nav a { flex: 1; display: grid; justify-items: center; gap: 0.1rem; font-size: 0.8rem; line-height: 1.5; padding: 0.35rem 0.2rem; }
+  .site nav a { flex: 1; display: grid; justify-items: center; gap: 0.1rem; font-size: 0.78rem; line-height: 1.5; padding: 0.35rem 0.1rem; }
   .site nav a[aria-current='page'] { box-shadow: none; color: var(--lamp); }
   .site nav .icon { display: block; }
   .site-end { padding-block-end: 6rem; }
