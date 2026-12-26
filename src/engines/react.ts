@@ -1,5 +1,6 @@
 import { transform } from 'sucrase';
 import { CHECK_SCOPE, frameHead, inlineScript, runInFrame } from './frame.ts';
+import { guardLoops } from './loops.ts';
 import type { Engine, RunRequest, RunResult } from './types.ts';
 
 async function run(request: RunRequest, runtime: string, native: boolean): Promise<RunResult> {
@@ -38,7 +39,7 @@ ${frameHead(token, request.code)}${inlineScript(runtime)}</head><body><div id="r
       if (name in __lcModules) return __lcModules[name];
       throw new Error('المكتبة "' + name + '" غير متوفرة هنا. المتوفر: ' + Object.keys(__lcModules).join(', '));
     };
-    new Function('module', 'exports', 'require', 'React', ${JSON.stringify(compiled)})(module, module.exports, require, __lcModules.react);
+    new Function('module', 'exports', 'require', 'React', ${JSON.stringify(guardLoops(compiled))})(module, module.exports, require, __lcModules.react);
     const App = module.exports.default;
     if (typeof App !== 'function') throw new Error('أضف export default قبل المكوّن الرئيسي حتى نعرضه.');
     let crash;

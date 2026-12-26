@@ -1,4 +1,5 @@
 import harness from './harness.js?raw';
+import { LOOP_GUARD } from './loops.ts';
 import type { RunRequest, RunResult } from './types.ts';
 
 const TIME_LIMIT = 8000;
@@ -43,6 +44,7 @@ export const inlineScript = (code: string) => `<script>${code.replaceAll('</scri
 export function frameHead(token: string, source: string): string {
   return inlineScript(`
 globalThis.__lcPost = (message) => parent.postMessage({ ...message, token: ${JSON.stringify(token)} }, '*');
+${LOOP_GUARD}
 ${harness}
 ${PAGE_HELPERS}
 globalThis.__lc.source = ${JSON.stringify(source)};
