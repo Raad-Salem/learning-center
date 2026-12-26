@@ -117,4 +117,8 @@ npm run typecheck
 
 React وTypeScript وVite. كود المتعلم يعمل معزولًا داخل Web Worker أو iframe، ولا يصل إلى أي خادم. قاعدة البيانات هي PostgreSQL حقيقية عبر [PGlite](https://pglite.dev)، وPython عبر [Pyodide](https://pyodide.org).
 
+## الرخصة
+
+المشروع مرخّص برخصة [MIT](LICENSE): استعمله وعدّله وانشره كما تشاء، بشرط أن تُبقي نص الرخصة واسم صاحب المشروع مع نسختك.
+
 </div>
