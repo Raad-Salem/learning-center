@@ -192,7 +192,68 @@ function SearchPreview() {
   );
 }
 
+const stops = ['جهازك', 'DNS، دليل العناوين', 'الخادم'];
+interface Leg {
+  at: number;
+  text: string;
+}
+const ask: Leg = { at: 0, text: 'تكتب example.com وتضغط Enter. المتصفح يعرف الاسم، لكنه يحتاج رقم الجهاز الذي عليه الموقع.' };
+const lookUp: Leg = { at: 1, text: 'يسأل المتصفح DNS: ما رقم example.com؟ فيأتيه الرد: 203.0.113.10.' };
+const send: Leg = { at: 2, text: 'يرسل المتصفح طلبًا إلى هذا الرقم: GET / أي «أعطني الصفحة الرئيسية».' };
+const trips: { name: string; legs: Leg[]; result: string; fine?: boolean }[] = [
+  {
+    name: 'كل شيء يعمل',
+    legs: [ask, lookUp, send, { at: 2, text: 'يجد الخادم الصفحة ويرد: 200 OK، ومعها ملف HTML.' }, { at: 0, text: 'يقرأ المتصفح HTML، ويطلب معه ملفات CSS وJavaScript والصور، ثم يرسم الصفحة.' }],
+    result: 'ظهرت الصفحة. كل هذا حدث في أقل من ثانية.',
+    fine: true,
+  },
+  {
+    name: 'كتبت الاسم خطأ',
+    legs: [{ at: 0, text: 'كتبت exmaple.com بدل example.com.' }, { at: 1, text: 'يسأل المتصفح DNS عن الاسم، فيرد: لا أعرف هذا الاسم. الرحلة تنتهي هنا، ولم يصل شيء إلى أي خادم.' }],
+    result: 'رسالة المتصفح: DNS_PROBE_FINISHED_NXDOMAIN. راجع كتابة الاسم.',
+  },
+  {
+    name: 'صفحة غير موجودة',
+    legs: [{ at: 0, text: 'تكتب example.com/prices، ولا توجد صفحة بهذا الاسم.' }, lookUp, { at: 2, text: 'يصل الطلب: GET /prices.' }, { at: 2, text: 'الخادم يعمل، لكنه لم يجد الصفحة، فيرد: 404 Not Found.' }],
+    result: 'خطأ 404: الموقع موجود، والصفحة ليست فيه. راجع ما بعد الاسم في الرابط.',
+  },
+  {
+    name: 'خطأ في كود الموقع',
+    legs: [ask, lookUp, send, { at: 2, text: 'يبدأ الخادم بتجهيز الصفحة، فيتعطل الكود الذي عليه، ويرد: 500 Internal Server Error.' }],
+    result: 'خطأ 500: المشكلة عند صاحب الموقع، وليست عندك. الأرقام التي تبدأ بـ 5 تعني الخادم، وبـ 4 تعني الطلب.',
+  },
+  {
+    name: 'انقطع الإنترنت',
+    legs: [{ at: 0, text: 'تضغط Enter، لكن الطلب لا يستطيع الخروج من جهازك أصلًا.' }],
+    result: 'رسالة المتصفح: ERR_INTERNET_DISCONNECTED. راجع الشبكة قبل أن تلوم الموقع.',
+  },
+];
+
+function RequestTrip() {
+  const [name, setName] = useState(trips[0]!.name);
+  const [step, setStep] = useState(0);
+  const trip = trips.find((t) => t.name === name)!;
+  const leg = trip.legs[step];
+  return (
+    <section className="sim" aria-label="رحلة الصفحة إليك">
+      <h3>رحلة الصفحة إليك</h3>
+      <fieldset className="choices">
+        <legend>ماذا سيحدث هذه المرة؟</legend>
+        {trips.map((t) => <label key={t.name}><input type="radio" name="trip" checked={t === trip} onChange={() => { setName(t.name); setStep(0); }} /><span>{t.name}</span></label>)}
+      </fieldset>
+      <ol className="trip">
+        {stops.map((stop, i) => <li key={stop} className={(leg?.at ?? 0) === i ? 'now' : undefined}>{stop}</li>)}
+      </ol>
+      <p role="status" className={leg ? undefined : trip.fine ? 'trip-end fine' : 'trip-end'}>{leg ? <><strong>{step + 1}. </strong>{leg.text}</> : trip.result}</p>
+      <div className="actions">
+        {leg ? <button type="button" className="primary" onClick={() => setStep(step + 1)}>التالي</button> : <button type="button" onClick={() => setStep(0)}>أعد الرحلة</button>}
+      </div>
+    </section>
+  );
+}
+
 export const sims: Record<SimId, () => React.JSX.Element> = {
+  request: RequestTrip,
   loadbalancer: LoadBalancer,
   subnet: SubnetTrainer,
   binary: BinaryBoard,

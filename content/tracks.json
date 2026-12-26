@@ -1,5 +1,6 @@
 [
-  { "id": "html", "code": "H", "name": "HTML", "tagline": "بنية الصفحة من أول وسم حتى النماذج والوصولية", "color": "#FF7A45", "after": [] },
+  { "id": "start", "code": "0", "name": "البداية", "tagline": "لم تكتب كودًا من قبل؟ ابدأ من هنا، بلا أي خبرة", "color": "#FFC9B0", "after": [] },
+  { "id": "html", "code": "H", "name": "HTML", "tagline": "بنية الصفحة من أول وسم حتى النماذج والوصولية", "color": "#FF7A45", "after": ["start"] },
   { "id": "css", "code": "C", "name": "CSS", "tagline": "التنسيق والتخطيط والتجاوب مع كل الشاشات", "color": "#B58BFF", "after": ["html"] },
   { "id": "js", "code": "JS", "name": "JavaScript", "tagline": "البرمجة من الصفر حتى التعامل مع الـ APIs", "color": "#FFD43B", "after": ["css"] },
   { "id": "ts", "code": "TS", "name": "TypeScript", "tagline": "أنواع تكشف الأخطاء قبل تشغيل الكود", "color": "#5B9DFF", "after": ["js"] },
@@ -10,7 +11,7 @@
   { "id": "seo", "code": "SE", "name": "SEO", "tagline": "كيف تظهر صفحتك في نتائج البحث", "color": "#FF6FB1", "after": ["html"] },
   { "id": "perf", "code": "P", "name": "تحسين الأداء", "tagline": "صفحات أسرع وتجربة أخف على المستخدم", "color": "#C3E03A", "after": ["react"] },
   { "id": "lb", "code": "LB", "name": "Load Balancing", "tagline": "توزيع الضغط على أكثر من خادم", "color": "#D9A6F0", "after": ["perf", "ccna"] },
-  { "id": "python", "code": "PY", "name": "Python", "tagline": "لغة سهلة للأتمتة والبيانات والباك إند", "color": "#62C370", "after": [] },
+  { "id": "python", "code": "PY", "name": "Python", "tagline": "لغة سهلة للأتمتة والبيانات والباك إند", "color": "#62C370", "after": ["start"] },
   { "id": "java", "code": "J", "name": "Java", "tagline": "البرمجة الكائنية والأنظمة الكبيرة", "color": "#F0625F", "after": [] },
   { "id": "ccna", "code": "N", "name": "CCNA", "tagline": "الشبكات من العنوان حتى إعداد أجهزة Cisco", "color": "#9DB2CE", "after": [] }
 ]

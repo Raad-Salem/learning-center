@@ -1,6 +1,6 @@
 export type EngineId = 'html' | 'js' | 'ts' | 'react' | 'native' | 'python' | 'sql' | 'xml' | 'ios' | 'shell';
 
-export type SimId = 'loadbalancer' | 'subnet' | 'binary' | 'serp';
+export type SimId = 'loadbalancer' | 'subnet' | 'binary' | 'serp' | 'request';
 
 export interface Exercise {
   type: 'exercise';

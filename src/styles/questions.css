@@ -18,7 +18,7 @@
 .answer textarea { font-family: var(--mono); resize: vertical; }
 .question .code input { font: inherit; padding: 0 0.4rem; border-radius: 6px; background: #123b45; border-color: #4a7a84; }
 .order { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
-.order li { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; color-scheme: dark; background: #07232a; color: #e4f1ef; border-radius: 10px; padding: 0.4rem 0.5rem 0.4rem 1rem; cursor: grab; }
+.order li { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; color-scheme: dark; background: #07232a; color: #e4f1ef; border-radius: 10px; padding-block: 0.4rem; padding-inline: 1rem 0.5rem; cursor: grab; }
 .order li.dragged { opacity: 0.4; }
 .order code { background: none; white-space: pre-wrap; }
 .order span:last-child { white-space: nowrap; }

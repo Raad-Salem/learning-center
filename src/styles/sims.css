@@ -24,3 +24,8 @@
   .bits { gap: 0.25rem; }
   .bits button { font-size: 1.1rem; }
 }
+.trip { list-style: none; padding: 0; display: flex; gap: 0.5rem; align-items: center; }
+.trip li { flex: 1; text-align: center; padding: 0.7rem 0.5rem; border: 2px solid var(--rule); border-radius: 12px; transition: background-color 0.2s, border-color 0.2s; }
+.trip li.now { border-color: var(--lamp-edge); background: color-mix(in srgb, var(--lamp) 22%, transparent); font-weight: 600; }
+.trip-end { font-weight: 600; color: var(--bad); }
+.trip-end.fine { color: var(--good); }

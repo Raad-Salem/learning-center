@@ -2,22 +2,25 @@ import type { Activity, Block, EngineId, Lesson, SimId } from './types.ts';
 import { isActivity } from './types.ts';
 
 const ENGINES: EngineId[] = ['html', 'js', 'ts', 'react', 'native', 'python', 'sql', 'xml', 'ios', 'shell'];
-const SIMS: SimId[] = ['loadbalancer', 'subnet', 'binary', 'serp'];
+/** What a fence inside an exercise can be for. */
+const ROLES = ['starter', 'solution', 'check', 'setup', 'hint'];
+const SIMS: SimId[] = ['loadbalancer', 'subnet', 'binary', 'serp', 'request'];
 
 interface Fence {
   info: string[];
   code: string;
 }
 
-/** Splits text into fenced code blocks and whatever is left around them. */
-function splitFences(text: string): { fences: Fence[]; rest: string } {
+/** Splits text into fenced code blocks and whatever is left around them. A fence that `keep` accepts stays in the text. */
+function splitFences(text: string, keep = (_info: string[]) => false): { fences: Fence[]; rest: string } {
   const fences: Fence[] = [];
   const rest: string[] = [];
   let open: { mark: string; info: string[]; lines: string[] } | null = null;
   for (const line of text.split('\n')) {
     if (open) {
       if (line.trim() === open.mark) {
-        fences.push({ info: open.info, code: open.lines.join('\n') });
+        if (keep(open.info)) rest.push(open.mark + open.info.join(' '), ...open.lines, open.mark);
+        else fences.push({ info: open.info, code: open.lines.join('\n') });
         open = null;
       } else {
         open.lines.push(line);
@@ -70,7 +73,8 @@ function parseContainer(kind: string, arg: string, text: string, id: string): Bl
   if (kind === 'exercise') {
     const [engine, ...title] = arg.split(/\s+/);
     if (!ENGINES.includes(engine as EngineId)) throw new Error(`Unknown engine "${engine}"`);
-    const { fences, rest } = splitFences(text);
+    // A fence without a role is an illustration in the instructions.
+    const { fences, rest } = splitFences(text, (info) => !info.some((word) => ROLES.includes(word)));
     const pick = (role: string) => fences.filter((f) => f.info.includes(role)).map((f) => f.code);
     const solution = pick('solution')[0];
     if (solution === undefined) throw new Error('An exercise needs a solution fence');

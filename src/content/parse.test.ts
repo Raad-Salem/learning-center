@@ -21,6 +21,11 @@ describe('parseLesson', () => {
     expect(blocks[0]).toMatchObject({ engine: 'js', title: 'Add up', body: 'Do it.', starter: 'a', solution: 'b', check: 'c', hints: ['h1', 'h2'] });
   });
 
+  it('keeps an illustration inside the instructions of an exercise', () => {
+    const { blocks } = lesson([':::exercise shell Tree', 'Make this:', '```text', 'blog/', '```', 'Then stop.', '```bash solution', 'mkdir blog', '```', ':::'].join('\n'));
+    expect(blocks[0]).toMatchObject({ body: 'Make this:\n```text\nblog/\n```\nThen stop.', solution: 'mkdir blog' });
+  });
+
   it('works with Windows line endings', () => {
     expect(parseLesson('---\r\ntitle: T\r\nsummary: S\r\nminutes: 5\r\n---\r\nhi\r\n', 'a', 'b').blocks).toHaveLength(1);
   });

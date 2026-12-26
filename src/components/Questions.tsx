@@ -152,7 +152,7 @@ export function OrderBlock({ item, activity, onAnswer }: Props<Order>) {
   return (
     <div className="question">
       <Markdown text={item.question || 'رتّب الأسطر.'} />
-      <ol className="order" dir="ltr">
+      <ol className="order" dir={item.lang === 'text' ? 'rtl' : 'ltr'}>
         {lines.map((line, i) => (
           <li
             key={line + i}

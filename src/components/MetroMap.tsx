@@ -10,7 +10,7 @@ interface Layout {
   path: Point[];
   /** Middle of the line's name sign. */
   sign: Point;
-  /** Transfer corridors to the stations of the tracks this one builds on. */
+  /** Transfer corridors to the lines it meets. */
   joins?: [Point, Point][];
 }
 
@@ -18,6 +18,7 @@ interface Layout {
 const WIDTH = 1200;
 const HEIGHT = 730;
 const layout: Record<string, Layout> = {
+  start: { path: [[975, 590], [1110, 590], [1150, 550], [1150, 415]], sign: [1046, 556], joins: [[[1150, 415], [1150, 380]]] },
   html: { path: [[1150, 380], [800, 380]], sign: [1108, 346] },
   css: { path: [[765, 380], [640, 380], [560, 300]], sign: [700, 414], joins: [[[800, 380], [765, 380]]] },
   js: { path: [[535, 275], [450, 190], [170, 190], [80, 280], [80, 370]], sign: [360, 224], joins: [[[560, 300], [535, 275]]] },
@@ -91,7 +92,7 @@ export function MetroMap({ route }: { route?: string[] }) {
                     to={`/t/${key}`}
                     className={`station${done[key] ? ' lit' : ''}${key === here ? ' here' : ''}`}
                     aria-label={`${track.name}: ${lesson.title}${done[key] ? ' (مضاءة)' : ''}`}
-                    // Tab moves between the 14 lines. Every lesson is also on its line's page, one step away.
+                    // Tab moves between the lines. Every lesson is also on its line's page, one step away.
                     tabIndex={-1}
                     onMouseEnter={show}
                   >
