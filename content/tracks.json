@@ -1,0 +1,16 @@
+[
+  { "id": "html", "name": "HTML", "tagline": "بنية الصفحة من أول وسم حتى النماذج والوصولية", "color": "#E8632B", "after": [] },
+  { "id": "css", "name": "CSS", "tagline": "التنسيق والتخطيط والتجاوب مع كل الشاشات", "color": "#8E4BB8", "after": ["html"] },
+  { "id": "js", "name": "JavaScript", "tagline": "البرمجة من الصفر حتى التعامل مع الـ APIs", "color": "#F2C200", "after": ["css"] },
+  { "id": "ts", "name": "TypeScript", "tagline": "أنواع تكشف الأخطاء قبل تشغيل الكود", "color": "#1D63C9", "after": ["js"] },
+  { "id": "react", "name": "React", "tagline": "واجهات تفاعلية من مكوّنات صغيرة", "color": "#1FA7C4", "after": ["ts"] },
+  { "id": "native", "name": "React Native", "tagline": "تطبيقات موبايل بنفس أفكار React", "color": "#3BAF7A", "after": ["react"] },
+  { "id": "sql", "name": "SQL وSupabase", "tagline": "تخزين البيانات والاستعلام عنها وحمايتها", "color": "#0B7A5A", "after": ["js"] },
+  { "id": "xml", "name": "XML", "tagline": "تبادل البيانات بين الأنظمة وملفات الإعداد", "color": "#8B5E34", "after": ["html"] },
+  { "id": "seo", "name": "SEO", "tagline": "كيف تظهر صفحتك في نتائج البحث", "color": "#D43D8B", "after": ["html"] },
+  { "id": "perf", "name": "تحسين الأداء", "tagline": "صفحات أسرع وتجربة أخف على المستخدم", "color": "#A9BE1D", "after": ["react"] },
+  { "id": "lb", "name": "Load Balancing", "tagline": "توزيع الضغط على أكثر من خادم", "color": "#B58CCB", "after": ["perf", "ccna"] },
+  { "id": "python", "name": "Python", "tagline": "لغة سهلة للأتمتة والبيانات والباك إند", "color": "#7C8F2A", "after": [] },
+  { "id": "java", "name": "Java", "tagline": "البرمجة الكائنية والأنظمة الكبيرة", "color": "#C23B3B", "after": [] },
+  { "id": "ccna", "name": "CCNA", "tagline": "الشبكات من العنوان حتى إعداد أجهزة Cisco", "color": "#5B6B84", "after": [] }
+]
