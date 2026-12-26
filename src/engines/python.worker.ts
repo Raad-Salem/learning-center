@@ -17,13 +17,21 @@ class _LcStream(io.TextIOBase):
             _lc_log(self.level, self.buffer_text)
             self.buffer_text = ""
 
-def _lc_input(prompt=""):
-    raise RuntimeError("input() تحتاج Terminal حقيقي. جرّبها على جهازك، وهنا ضع القيمة في متغير.")
+def _lc_input(typed):
+    # The page cannot pause Python to ask, so the answers are written down before the run.
+    answers = iter(typed)
+    def ask(prompt=""):
+        try: answer = next(answers)
+        except StopIteration:
+            raise EOFError("الكود سأل المستخدم سؤالًا، ولا يوجد جواب له في خانة «ماذا سيكتب المستخدم؟».") from None
+        print(f"{prompt}{answer}")
+        return answer
+    return ask
 
-def _lc_run(code, check, setup):
+def _lc_run(code, check, setup, typed):
     out, err = _LcStream("log"), _LcStream("error")
     old = sys.stdout, sys.stderr, builtins.input
-    sys.stdout, sys.stderr, builtins.input = out, err, _lc_input
+    sys.stdout, sys.stderr, builtins.input = out, err, _lc_input(typed)
     results, scope = [], {"__name__": "__main__"}
     try:
         if setup: exec(compile(setup, "setup.py", "exec"), scope)
@@ -63,6 +71,7 @@ const BASE = 'https://cdn.jsdelivr.net/npm/pyodide@314.0.8/';
 interface Pyodide {
   globals: { set(name: string, value: unknown): void; get(name: string): any };
   runPython(code: string): unknown;
+  toPy(value: unknown): unknown;
 }
 
 let ready: Promise<Pyodide> | undefined;
@@ -75,7 +84,7 @@ async function load(): Promise<Pyodide> {
   return pyodide;
 }
 
-self.onmessage = async ({ data }: MessageEvent<{ code: string; check: string; setup: string }>) => {
+self.onmessage = async ({ data }: MessageEvent<{ code: string; check: string; setup: string; typed: string[] }>) => {
   let pyodide: Pyodide;
   try {
     pyodide = await (ready ??= load());
@@ -85,7 +94,7 @@ self.onmessage = async ({ data }: MessageEvent<{ code: string; check: string; se
   }
   try {
     self.postMessage({ type: 'ready' });
-    const answer = pyodide.globals.get('_lc_run')(data.code, data.check, data.setup);
+    const answer = pyodide.globals.get('_lc_run')(data.code, data.check, data.setup, pyodide.toPy(data.typed));
     const [message, line, tests] = answer.toJs();
     answer.destroy();
     self.postMessage({

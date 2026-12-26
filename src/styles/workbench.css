@@ -45,6 +45,8 @@
 .explained { border-inline-start: 4px solid var(--lamp); background: var(--code-bg); border-radius: 10px; padding: 0.6rem 1rem; }
 .explained ul { padding-inline-start: 1.2rem; }
 .explained code { overflow-wrap: anywhere; }
+.typed { display: grid; gap: 0.3rem; font-weight: 600; }
+.typed textarea { font-family: var(--mono); inline-size: 100%; resize: vertical; }
 
 .terminal { border-radius: 12px; padding: 0.9rem 1rem; block-size: 22rem; overflow: auto; font: 400 0.88rem/1.6 var(--mono); }
 .terminal pre { margin: 0; font: inherit; white-space: pre; }

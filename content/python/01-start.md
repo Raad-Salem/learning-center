@@ -78,5 +78,5 @@ test("استخدمت f-string", lambda: 'f"' in source or "f'" in source)
 :::
 
 :::note على جهازك
-نزّل Python من python.org، واكتب الكود في `main.py`، وشغّله بـ `python main.py`. وهناك تعمل `input("اسمك؟ ")` لقراءة ما يكتبه المستخدم.
+نزّل Python من python.org، واكتب الكود في `main.py`، وشغّله بـ `python main.py`. ولقراءة ما يكتبه المستخدم: `input("اسمك؟ ")`. جرّبها هنا أيضًا، فإذا استخدمها كودك ظهرت خانة تكتب فيها الأجوبة.
 :::

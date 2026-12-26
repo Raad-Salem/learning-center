@@ -32,6 +32,16 @@ const setTimeout0 = globalThis.setTimeout.bind(globalThis);
 track('setTimeout', 'clearTimeout');
 track('setInterval', 'clearInterval');
 
+// The page cannot pause a worker to ask, so the answers are written down before the run.
+let typed = [];
+globalThis.prompt = (question = '') => {
+  if (!typed.length) throw new Error('الكود سأل المستخدم سؤالًا، ولا يوجد جواب له في خانة «ماذا سيكتب المستخدم؟».');
+  const answer = typed.shift();
+  __lcPost({ type: 'log', level: 'info', text: question + ' ' + answer });
+  return answer;
+};
+globalThis.alert = (text) => console.log(text);
+
 const fail = (error) => {
   const match = /<anonymous>:(\\d+):\\d+/.exec(error?.stack ?? '');
   postMessage({ type: 'done', error: { message: __lcDescribe(error), line: match ? match[1] - 2 : undefined }, tests: [] });
@@ -42,6 +52,7 @@ self.addEventListener('error', (event) => { event.preventDefault(); fail(event.e
 self.onmessage = async ({ data }) => {
   // A stuck loop can never answer this, and code that is merely waiting always can.
   if (data === 'ping') return postMessage({ type: 'pong' });
+  typed = [...(data.typed ?? [])];
   try {
     if (data.setup) await new AsyncFunction(data.setup)();
     globalThis.__lc.source = data.source;
@@ -108,7 +119,7 @@ export function runInWorker(request: RunRequest, code = request.code): Promise<R
       else finish({ error: data.error, tests: data.tests as TestResult[] });
     };
     worker.onerror = (event) => finish({ error: { message: event.message }, tests: [] });
-    worker.postMessage({ code, source: request.code, setup: request.setup, check: request.check });
+    worker.postMessage({ code, source: request.code, setup: request.setup, check: request.check, typed: request.typed });
   });
 }
 

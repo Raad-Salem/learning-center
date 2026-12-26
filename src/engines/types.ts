@@ -24,6 +24,8 @@ export interface RunRequest {
   /** Where visual engines draw. Omit it to run off screen. */
   host?: HTMLElement;
   onLog?: (line: LogLine) => void;
+  /** What the user will type, one line for each input() or prompt(). */
+  typed?: string[];
   /** Called while an engine downloads what it needs. */
   onStatus?: (message: string) => void;
 }

@@ -21,6 +21,8 @@ export function useRunner(source: Source, code: string) {
   const [busy, setBusy] = useState(false);
   /** Pages only: mistakes the browser skipped without saying anything. */
   const [notes, setNotes] = useState<Note[]>([]);
+  const [typed, setTyped] = useState('');
+  const asks = (engineId === 'js' || engineId === 'python') && /\b(input|prompt)\s*\(/.test(code);
   const turn = useRef(0);
 
   const run = async (checking: boolean): Promise<RunResult> => {
@@ -36,6 +38,7 @@ export function useRunner(source: Source, code: string) {
         check: checking ? check : '',
         solution: checking ? solution : '',
         host: preview.current ?? undefined,
+        typed: asks ? typed.split('\n').slice(0, typed ? undefined : 0) : [],
         onLog: (line) => current() && setLogs((all) => (all.length < 500 ? [...all, line] : all)),
         onStatus: (message) => current() && setStatus(message),
       });
@@ -56,7 +59,7 @@ export function useRunner(source: Source, code: string) {
     }
   };
 
-  return { engineId, code, info, preview, logs, result, status, busy, notes, run };
+  return { engineId, code, info, preview, logs, result, status, busy, notes, asks, typed, setTyped, run };
 }
 
 export function Table({ table }: { table: ResultTable }) {
@@ -82,6 +85,17 @@ export type Runner = ReturnType<typeof useRunner>;
 export function Explained({ engine, message, code }: { engine: EngineId; message: string; code?: string }) {
   const text = explain(engine, message, code);
   return text ? <div className="explained"><strong>بالعربي: </strong><Markdown inline text={text} /></div> : null;
+}
+
+/** Shown when the code asks the user something. A run cannot stop and wait, so the answers are written first. */
+export function Typed({ runner }: { runner: Runner }) {
+  if (!runner.asks) return null;
+  return (
+    <label className="typed">
+      <span>ماذا سيكتب المستخدم؟ <small>سطر لكل سؤال</small></span>
+      <textarea dir="auto" rows={2} value={runner.typed} onChange={(event) => runner.setTyped(event.target.value)} />
+    </label>
+  );
 }
 
 export function Output({ runner }: { runner: Runner }) {
@@ -143,6 +157,7 @@ export function LiveExample({ engine, code: original, setup }: { engine: Exercis
         <Editor lang={runner.info.lang} value={code} label={`مثال ${runner.info.label} قابل للتعديل`} errorAt={runner.result?.error?.line} onChange={setCode} onSubmit={() => void runner.run(false)} />
         <Output runner={runner} />
       </div>
+      <Typed runner={runner} />
       <div className="actions">
         <button type="button" className="primary" disabled={runner.busy} onClick={() => void runner.run(false)}>شغّل المثال</button>
         {code !== original && <button type="button" onClick={() => setCode(original)}>أعد المثال الأصلي</button>}
@@ -191,6 +206,7 @@ export function ExerciseBlock({ exercise, activity }: { exercise: Exercise; acti
         <Editor lang={runner.info.lang} value={code} label={`محرر ${exercise.title}`} errorAt={runner.result?.error?.line} onChange={change} onSubmit={() => void check()} />
         <Output runner={runner} />
       </div>
+      <Typed runner={runner} />
       <div className="actions">
         <button type="button" className="primary" disabled={runner.busy} onClick={() => void check()}>تحقّق من الحل</button>
         {!runner.info.visual && <button type="button" disabled={runner.busy} onClick={plainRun}>شغّل فقط</button>}

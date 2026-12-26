@@ -34,7 +34,7 @@ export const python: Engine = (request) => {
         };
         current.onerror = (event) => kill(event.message || NOT_LOADED);
         timer = setTimeout(() => kill(NOT_LOADED), DOWNLOAD_LIMIT);
-        current.postMessage({ code: request.code, check: request.check, setup: request.setup });
+        current.postMessage({ code: request.code, check: request.check, setup: request.setup, typed: request.typed ?? [] });
       }),
   );
   queue = job;
