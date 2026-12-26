@@ -3,6 +3,7 @@ import type { Exercise } from '../content/types.ts';
 import { engines } from '../engines/index.ts';
 import type { LogLine, RunResult } from '../engines/types.ts';
 import { loadLesson, tracks } from '../lib/catalog.ts';
+import { sets } from '../lib/challenges.ts';
 import { browserKnows, lintPage } from '../lib/lint.ts';
 
 interface Report {
@@ -14,6 +15,7 @@ const outcome = (r: RunResult) =>
   r.error ? `سطر ${r.error.line ?? '؟'}: ${r.error.message}` : r.tests.filter((t) => !t.ok).map((t) => `${t.name}: ${t.message ?? 'false'}`).join(' | ');
 const passed = (r: RunResult) => !r.error && r.tests.length > 0 && r.tests.every((t) => t.ok);
 
+const everything = [...tracks, { id: 'challenges', lessons: sets }];
 /** Our own pages must not trigger the advice we give learners. */
 const advice = (engineId: Exercise['engine'], code: string) => (engineId === 'html' ? lintPage(code, browserKnows).map((n) => `ملاحظة على سطر ${n.line}: ${n.text}`).join(' | ') : '');
 
@@ -58,7 +60,7 @@ export function Verify() {
     const jobs: (() => Promise<Report>)[] = [];
     void (async () => {
       const all: Report[] = [];
-      for (const track of tracks.filter((t) => !only || only.includes(t.id))) {
+      for (const track of everything.filter((t) => !only || only.includes(t.id))) {
         for (const meta of track.lessons.filter((_, i) => i % parts === part - 1)) {
           const lesson = await loadLesson(track.id, meta.id);
           lesson.blocks.forEach((block, i) => {

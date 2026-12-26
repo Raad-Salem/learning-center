@@ -1,6 +1,6 @@
 // Runs every lesson's examples, solutions, starters and predicted outputs through the real engines in Chrome.
 // Usage: npm run verify:content            every track
-//        npm run verify:content -- html,js  only these tracks
+//        npm run verify:content -- html,challenges  only these
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { chromium } from 'playwright-core';
@@ -12,7 +12,7 @@ const LESSONS_PER_PAGE = 8;
 const CACHE = 'node_modules/.cache/verify-content';
 
 const wanted = process.argv[2]?.split(',');
-const tracks = JSON.parse(readFileSync('content/tracks.json', 'utf8')).map((t) => t.id).filter((id) => !wanted || wanted.includes(id));
+const tracks = [...JSON.parse(readFileSync('content/tracks.json', 'utf8')).map((t) => t.id), 'challenges'].filter((id) => !wanted || wanted.includes(id));
 
 const server = await createServer({ server: { port: 0 }, logLevel: 'silent' });
 await server.listen();
