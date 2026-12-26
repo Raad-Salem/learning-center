@@ -14,18 +14,18 @@
 .cm-editor.cm-focused { outline: 2px solid var(--lamp); outline-offset: -2px; border-radius: 12px; }
 .cm-editor .cm-scroller { font-family: var(--mono); line-height: 1.7; }
 .cm-editor .cm-gutters { background: transparent; border: 0; color: #8fb0b4; }
-.cm-editor .cm-content { caret-color: var(--ink); }
-.cm-editor .cm-cursor { border-color: var(--ink); }
+.cm-editor .cm-content { caret-color: #e4f1ef; }
+.cm-editor .cm-cursor { border-color: #e4f1ef; }
 .cm-editor .cm-tooltip { background: var(--surface); border: 1px solid var(--rule); color: var(--ink); }
-.cm-editor .cm-error-line { background: var(--bad-bg); }
+.cm-editor .cm-error-line { background: #5a2a27; }
 .output { display: grid; gap: 0.7rem; align-content: start; }
 .output:has(> .preview:only-child) { align-content: stretch; }
 .preview { background: #fff; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; min-block-size: 15rem; block-size: 100%; display: grid; }
 .preview iframe { inline-size: 100%; block-size: 100%; min-block-size: 15rem; border: 0; color-scheme: light; }
 .console { border-radius: 12px; padding: 0.7rem 1rem; max-block-size: 22rem; overflow: auto; }
 .console pre { margin: 0; font: 400 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
-.console .error { color: var(--bad); }
-.console .warn, .console .info { color: var(--soft); }
+.console .error { color: #ff9d92; }
+.console .warn, .console .info { color: #a6c6c8; }
 .run-error { background: var(--bad-bg); color: var(--bad); border-radius: 12px; padding: 0.6rem 1rem; overflow-wrap: anywhere; white-space: pre-wrap; }
 .result-table td { font: 400 0.86rem/1.6 var(--mono); }
 .result-table th { font: 600 0.86rem/1.6 var(--mono); }
