@@ -1,7 +1,7 @@
 import type { Activity, Block, EngineId, Lesson, SimId } from './types.ts';
 import { isActivity } from './types.ts';
 
-const ENGINES: EngineId[] = ['html', 'js', 'ts', 'react', 'native', 'python', 'sql', 'xml', 'ios'];
+const ENGINES: EngineId[] = ['html', 'js', 'ts', 'react', 'native', 'python', 'sql', 'xml', 'ios', 'shell'];
 const SIMS: SimId[] = ['loadbalancer', 'subnet', 'binary', 'serp'];
 
 interface Fence {

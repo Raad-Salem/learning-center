@@ -63,8 +63,8 @@ export function Verify() {
           const lesson = await loadLesson(track.id, meta.id);
           lesson.blocks.forEach((block, i) => {
             if (block.type === 'exercise') jobs.push(async () => ({ key: `${track.id}/${lesson.id}#${block.id}`, problem: await verify(block) }));
-            if (block.type === 'predict' && (block.lang === 'js' || block.lang === 'python')) {
-              jobs.push(async () => ({ key: `${track.id}/${lesson.id}#${block.id}`, problem: await verifyPredict(block.lang as 'js' | 'python', block.code, block.answer) }));
+            if (block.type === 'predict' && (block.lang === 'js' || block.lang === 'python' || block.lang === 'bash')) {
+              jobs.push(async () => ({ key: `${track.id}/${lesson.id}#${block.id}`, problem: await verifyPredict(block.lang === 'bash' ? 'shell' : (block.lang as 'js' | 'python'), block.code, block.answer) }));
             }
             if (block.type === 'live') jobs.push(async () => ({ key: `${track.id}/${lesson.id}~live-${i}`, problem: await verifyLive(block.engine, block.code) }));
           });

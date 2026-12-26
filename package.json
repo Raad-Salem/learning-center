@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test.mjs run",
     "verify:content": "node scripts/verify-content.mjs",
-    "verify:java": "node scripts/verify-java.mjs"
+    "verify:java": "node scripts/verify-java.mjs",
+    "verify:shell": "node scripts/verify-shell.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.0.0",

@@ -19,5 +19,6 @@ export const engines: Record<EngineId, EngineInfo> = {
   python: { label: 'Python', lang: 'python', visual: false, load: async () => (await import('./python.ts')).python },
   sql: { label: 'PostgreSQL', lang: 'sql', visual: false, load: async () => (await import('./sql.ts')).sql },
   xml: { label: 'XML', lang: 'xml', visual: false, load: async () => (await import('./xml.ts')).xml },
+  shell: { label: 'Terminal', lang: 'text', visual: false, load: async () => (await import('./shell.ts')).shell },
   ios: { label: 'Cisco IOS', lang: 'text', visual: false, load: async () => (await import('./ios.ts')).ios },
 };

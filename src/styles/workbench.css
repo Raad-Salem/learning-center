@@ -69,6 +69,9 @@
 .terminal pre { margin: 0; font: inherit; white-space: pre; }
 .terminal .reply { color: #a6c6c8; }
 .terminal .error { color: #ff9d92; }
+.terminal .explained { background: #0f3841; margin-block: 0.4rem 0.7rem; direction: rtl; font: 350 0.98rem/1.8 var(--sans); }
+.terminal .explained code { background: #1b4a54; }
+.terminal .reply[dir='auto'], .terminal .error[dir='auto'] { white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
 .terminal label { display: flex; gap: 1ch; }
 .terminal input { flex: 1; min-inline-size: 0; background: none; border: 0; padding: 0; color: inherit; border-radius: 0; }
 .terminal input:focus { outline: none; }

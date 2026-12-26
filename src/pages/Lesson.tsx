@@ -17,7 +17,7 @@ const noteTitle = { note: 'انتبه', project: 'في المشاريع الحق
 
 export function ActivityBlock({ item, activity, onAnswer }: { item: Activity; activity: string; onAnswer?: (right: boolean) => void }) {
   if (item.type === 'exercise') {
-    return item.engine === 'ios' ? <Terminal setup={item.setup} exercise={item} activity={activity} /> : <ExerciseBlock exercise={item} activity={activity} />;
+    return item.engine === 'ios' || item.engine === 'shell' ? <Terminal kind={item.engine} setup={item.setup} exercise={item} activity={activity} /> : <ExerciseBlock exercise={item} activity={activity} />;
   }
   return (
     <div className="activity">
@@ -36,7 +36,7 @@ function BlockView({ block, lesson }: { block: Block; lesson: string }) {
     case 'prose':
       return <Markdown text={block.md} />;
     case 'live':
-      return block.engine === 'ios' ? <Terminal setup={block.code} /> : <LiveExample engine={block.engine} code={block.code} setup={block.setup} />;
+      return block.engine === 'ios' || block.engine === 'shell' ? <Terminal kind={block.engine} setup={block.code} /> : <LiveExample engine={block.engine} code={block.code} setup={block.setup} />;
     case 'note':
       return (
         <aside className={`note ${block.kind}`}>

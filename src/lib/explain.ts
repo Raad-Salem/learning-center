@@ -44,6 +44,7 @@ const JS_NAMES = 'console document window Math JSON Object Array String Number B
 const JS_MEMBERS = 'log error warn table length push pop shift unshift map filter reduce forEach find findIndex some every includes indexOf join split slice splice sort reverse concat toUpperCase toLowerCase trim replace replaceAll startsWith endsWith padStart toFixed toString keys values entries assign parse stringify floor ceil round random max min abs querySelector querySelectorAll addEventListener getElementById createElement append remove textContent then catch json'.split(' ');
 const PY_NAMES = 'print input len range int float str list dict set tuple bool sum min max sorted enumerate zip abs round type open True False None def return for while if elif else import from in not and or'.split(' ');
 const PY_MEMBERS = 'append extend insert remove pop clear index count sort reverse copy keys values items get update upper lower strip split join replace startswith endswith find format title add'.split(' ');
+const SHELL_NAMES = 'pwd ls cd mkdir touch cat echo cp mv rm rmdir head tail grep wc sort find history git clear help'.split(' ');
 
 const names: Record<string, string> = { "'": 'علامة الاقتباس', '"': 'علامة الاقتباس', '(': 'القوس `(`', '[': 'القوس `[`', '{': 'القوس `{`' };
 const kinds: Record<string, string> = { int: 'رقم صحيح', float: 'رقم عشري', str: 'نص', list: 'قائمة', dict: 'قاموس', NoneType: '`None` (لا شيء)', tuple: 'صف tuple', bool: 'قيمة صح/خطأ', set: 'مجموعة', function: 'دالة' };
@@ -127,7 +128,37 @@ const sql: Rule[] = [
   { when: /column reference "(.+?)" is ambiguous/, say: ([, name]) => `العمود \`${name}\` موجود في أكثر من جدول. اكتب اسم الجدول قبله، مثل \`orders.${name}\`.` },
 ];
 
-const rules: Partial<Record<EngineId, Rule[]>> = { js, ts: js, react: js, native: js, html: js, python, sql };
+const shell: Rule[] = [
+  { when: /^bash: (.+): command not found/, say: ([, name = '']) => `لا يوجد أمر اسمه \`${name}\`.${meant(name, SHELL_NAMES)} اكتب \`help\` لترى الأوامر المتاحة.` },
+  { when: /git: '(.+)' is not a git command/, say: ([, name = '']) => `لا يوجد أمر git بهذا الاسم.${meant(name, 'init status add commit log diff restore branch switch merge remote push pull clone stash revert reset'.split(' '))}` },
+  { when: /not a git repository/, say: 'هذا المجلد ليس فيه مستودع Git. ادخل إلى مجلد مشروعك بـ `cd`، أو ابدأ مستودعًا جديدًا بـ `git init`.' },
+  { when: /pathspec '(.+?)' did not match/, say: ([, name]) => `لا يعرف Git شيئًا اسمه \`${name}\` هنا. اكتب \`ls\` لترى الملفات، و\`git branch\` لترى الفروع.` },
+  { when: /not something we can merge|invalid reference/, say: 'لا يوجد فرع بهذا الاسم. اكتب `git branch` لترى الفروع. ولإنشاء فرع جديد: `git switch -c الاسم`.' },
+  { when: /\(fetch first\)/, say: 'على GitHub عمل لا تملكه نسختك، ورفض GitHub أن تمحوه. اكتب `git pull` ليصلك، ثم `git push`.' },
+  { when: /CONFLICT/, say: 'عدّلتَ أنت والفرع الآخر المكان نفسه، ولا يعرف Git أيهما تريد. افتح الملف بـ `cat`، واكتب النسخة الصحيحة بلا العلامات، ثم `git add` و`git commit`. ولإلغاء الدمج: `git merge --abort`.' },
+  { when: /because you have unmerged files|unresolved conflict/, say: 'بقي تعارض لم يُحل. أصلح الملف ثم `git add` له.' },
+  { when: /would be overwritten/, say: 'عندك تعديلات لم تحفظها، وهذا الأمر سيمحوها، فتوقف Git لحمايتها. احفظها بـ `git commit` أو ضعها جانبًا بـ `git stash`.' },
+  { when: /has no upstream branch/, say: 'أول رفع لهذا الفرع يحتاج أن تقول إلى أين: `git push -u origin اسم-الفرع`. بعدها تكفي `git push`.' },
+  { when: /No configured push destination|does not appear to be a git repository/, say: 'المستودع غير مربوط بـ GitHub بعد. اربطه: `git remote add origin الرابط`.' },
+  { when: /does not have any commits yet/, say: 'لا يوجد أي حفظ حتى الآن. ابدأ بـ `git add .` ثم `git commit -m "أول حفظ"`.' },
+  { when: /no changes added to commit|nothing added to commit/, say: 'لم تختر ما تريد حفظه. اكتب `git add .` أولًا، ثم أعد `git commit`.' },
+  { when: /nothing to commit/, say: 'لا جديد لحفظه: كل شيء محفوظ من قبل.' },
+  { when: /error: no message/, say: 'كل حفظ يحتاج رسالة تصفه: `git commit -m "ماذا تغيّر"`.' },
+  { when: /ignored by one of your \.gitignore/, say: 'هذا الملف مذكور في `.gitignore`، أي أنك طلبت من Git أن يتجاهله.' },
+  { when: /is not fully merged/, say: 'في هذا الفرع عمل لم يُدمج، وحذفه يعني ضياعه. ادمجه أولًا.' },
+  { when: /Repository not found|repository '.+' not found/, say: 'لا يوجد مستودع بهذا الرابط. راجع كتابته.' },
+  { when: /omitting directory|cannot remove '.+': Is a directory/, say: 'هذا مجلد، والأمر وحده يعمل على الملفات فقط. أضف `-r` ليشمل المجلد وكل ما فيه.' },
+  { when: /Directory not empty/, say: 'المجلد فيه ملفات. `rmdir` يحذف المجلد الفارغ فقط.' },
+  { when: /Is a directory/, say: 'هذا مجلد وليس ملفًا. لترى ما فيه استخدم `ls`.' },
+  { when: /Not a directory/, say: 'هذا ملف وليس مجلدًا، فلا يمكن الدخول إليه. لترى محتواه استخدم `cat`.' },
+  { when: /cannot create directory '.+': File exists/, say: 'يوجد شيء بهذا الاسم هنا من قبل.' },
+  { when: /No such file or directory/, say: 'لا يوجد ملف أو مجلد بهذا الاسم هنا. اكتب `pwd` لتعرف أين أنت، و`ls` لترى ما حولك.' },
+  { when: /missing (?:destination )?(?:file )?operand/, say: 'الأمر ناقص: اكتب بعده اسم الملف أو المجلد.' },
+  { when: /looking for matching/, say: 'فتحت علامة اقتباس ولم تغلقها.' },
+  { when: /refusing to remove/, say: 'لا يمكنك حذف المجلد الذي تقف فيه. اخرج منه بـ `cd ..` أولًا.' },
+];
+
+const rules: Partial<Record<EngineId, Rule[]>> = { js, ts: js, react: js, native: js, html: js, python, sql, shell };
 
 /** A beginner's explanation of an error, in Arabic, or nothing when we have none worth adding. */
 export function explain(engine: EngineId, message: string, code = ''): string | undefined {

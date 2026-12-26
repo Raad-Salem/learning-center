@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ShellSession } from '../engines/shell/session.ts';
 import { explain, nearest } from './explain.ts';
 
 describe('explain', () => {
@@ -22,5 +23,15 @@ describe('explain', () => {
   it('leaves unknown messages alone', () => {
     expect(explain('js', 'Error: رسالة كتبها المتعلم')).toBeUndefined();
     expect(explain('xml', 'anything')).toBeUndefined();
+  });
+
+  it('explains every way the practice terminal says no', () => {
+    const lines = ['lss', 'cd nowhere', 'cat nothing', 'mkdir d', 'mkdir d', 'cat d', 'rm d', 'cp d e', 'mv d', 'touch f', 'cd f', 'rmdir f', 'touch d/x', 'rmdir d', 'echo "open', 'git status', 'cd d', 'git init', 'git comit', 'git log', 'git commit -m x', 'git add nope', 'git push', 'git add .', 'git commit', 'git commit -m one', 'git commit -m two', 'git push', 'git remote add origin https://github.com/you/a.git', 'git push', 'git switch nope', 'git merge nope', 'git clone https://github.com/you/none.git'];
+    const session = new ShellSession();
+    const silent = lines.filter((line) => {
+      const output = session.execute(line);
+      return session.failed && !explain('shell', output);
+    });
+    expect(silent).toEqual([]);
   });
 });
