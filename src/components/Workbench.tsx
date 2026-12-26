@@ -1,0 +1,219 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Exercise } from '../content/types.ts';
+import { engines } from '../engines/index.ts';
+import type { LogLine, ResultTable, RunResult } from '../engines/types.ts';
+import { progress, useProgress } from '../lib/progress.ts';
+import { Editor } from './Editor.tsx';
+import { Markdown } from './Markdown.tsx';
+
+type Source = Pick<Exercise, 'engine' | 'starter' | 'solution' | 'check' | 'setup'>;
+
+/** Runs code for one exercise or example and keeps its latest output. */
+function useRunner(source: Source, code: string) {
+  const { engine: engineId, setup, check, solution } = source;
+  const info = engines[engineId];
+  const preview = useRef<HTMLDivElement>(null);
+  const [logs, setLogs] = useState<LogLine[]>([]);
+  const [result, setResult] = useState<RunResult>();
+  const [status, setStatus] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const turn = useRef(0);
+
+  const run = async (checking: boolean): Promise<RunResult> => {
+    const mine = ++turn.current;
+    const current = () => mine === turn.current;
+    setLogs([]);
+    setBusy(true);
+    try {
+      const engine = await info.load();
+      const outcome = await engine({
+        code,
+        setup,
+        check: checking ? check : '',
+        solution: checking ? solution : '',
+        host: preview.current ?? undefined,
+        onLog: (line) => current() && setLogs((all) => (all.length < 500 ? [...all, line] : all)),
+        onStatus: (message) => current() && setStatus(message),
+      });
+      if (current()) setResult(outcome);
+      return outcome;
+    } catch (error) {
+      const failed: RunResult = { error: { message: `تعذّر تشغيل الكود: ${(error as Error).message}` }, tests: [] };
+      if (current()) setResult(failed);
+      return failed;
+    } finally {
+      if (current()) {
+        setBusy(false);
+        setStatus(undefined);
+      }
+    }
+  };
+
+  return { info, preview, logs, result, status, busy, run };
+}
+
+export function Table({ table }: { table: ResultTable }) {
+  return (
+    <div className="table result-table" dir="ltr" tabIndex={0}>
+      <table>
+        <thead>
+          <tr>{table.columns.map((name, i) => <th key={i}>{name}</th>)}</tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row, i) => (
+            <tr key={i}>{row.map((cell, j) => <td key={j} dir="auto" className={cell === 'NULL' ? 'null' : undefined}>{cell}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+      {table.rows.length === 0 && <p className="quiet" dir="rtl">الاستعلام صحيح، لكنه لم يجد أي صف.</p>}
+    </div>
+  );
+}
+
+function Output({ runner }: { runner: ReturnType<typeof useRunner> }) {
+  const { info, preview, logs, result, status } = runner;
+  const nothing = !logs.length && !result?.error && !result?.tables?.length;
+  return (
+    <div className="output">
+      {info.visual && <div className="preview" ref={preview} />}
+      {status && <p className="quiet" role="status">{status}</p>}
+      {result?.error && (
+        <p className="run-error" role="alert">
+          {result.error.line ? <strong>سطر {result.error.line}: </strong> : null}
+          <bdi>{result.error.message}</bdi>
+        </p>
+      )}
+      {logs.length > 0 && (
+        <div className="console" dir="ltr" role="log" aria-label="مخرجات الكود">
+          {logs.map((line, i) => <pre key={i} className={line.level} dir="auto">{line.text || ' '}</pre>)}
+        </div>
+      )}
+      {result?.tables?.map((table, i) => <Table key={i} table={table} />)}
+      {!info.visual && nothing && !status && <p className="quiet">{result ? 'اشتغل الكود بدون أي مخرجات.' : 'شغّل الكود لترى النتيجة هنا.'}</p>}
+    </div>
+  );
+}
+
+/** Redraws visual output shortly after the learner stops typing. Returns a way to cancel a redraw that is still waiting. */
+function useAutoPreview(active: boolean, code: string, run: () => void) {
+  const latest = useRef(run);
+  useEffect(() => {
+    latest.current = run;
+  });
+  const first = useRef(true);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    if (!active) return;
+    timer.current = setTimeout(() => latest.current(), first.current ? 0 : 600);
+    first.current = false;
+    return () => clearTimeout(timer.current);
+  }, [active, code]);
+  return () => clearTimeout(timer.current);
+}
+
+export function LiveExample({ engine, code: original, setup }: { engine: Exercise['engine']; code: string; setup: string }) {
+  const [code, setCode] = useState(original);
+  const runner = useRunner({ engine, starter: original, solution: '', check: '', setup }, code);
+  useAutoPreview(runner.info.visual, code, () => void runner.run(false));
+  return (
+    <figure className="workbench">
+      <div className="panes">
+        <Editor lang={runner.info.lang} value={code} label={`مثال ${runner.info.label} قابل للتعديل`} errorAt={runner.result?.error?.line} onChange={setCode} onSubmit={() => void runner.run(false)} />
+        <Output runner={runner} />
+      </div>
+      <div className="actions">
+        <button type="button" className="primary" disabled={runner.busy} onClick={() => void runner.run(false)}>شغّل المثال</button>
+        {code !== original && <button type="button" onClick={() => setCode(original)}>أعد المثال الأصلي</button>}
+        <span className="quiet">عدّل الكود وجرّب</span>
+      </div>
+    </figure>
+  );
+}
+
+export function ExerciseBlock({ exercise, activity }: { exercise: Exercise; activity: string }) {
+  const [code, setCode] = useState(() => progress.savedCode(activity) ?? exercise.starter);
+  const [hints, setHints] = useState(0);
+  const [showSolution, setShowSolution] = useState(false);
+  const [checked, setChecked] = useState(false);
+  const solved = useProgress().solved[activity];
+  const runner = useRunner(exercise, code);
+  const tests = checked ? (runner.result?.tests ?? []) : [];
+  const passed = tests.length > 0 && tests.every((t) => t.ok);
+
+  const change = (value: string) => {
+    setCode(value);
+    setChecked(false);
+    progress.saveCode(activity, value);
+  };
+  const plainRun = () => {
+    setChecked(false);
+    void runner.run(false);
+  };
+  const check = async () => {
+    // Drawing again right after a check would wipe the result the learner is reading.
+    cancelPreview();
+    const result = await runner.run(true);
+    setChecked(true);
+    if (!result.error && result.tests.length > 0 && result.tests.every((t) => t.ok)) progress.solve(activity);
+  };
+  const cancelPreview = useAutoPreview(runner.info.visual, code, plainRun);
+
+  return (
+    <section className="workbench exercise" aria-label={`تمرين: ${exercise.title}`}>
+      <header>
+        <h3>{exercise.title}</h3>
+        {solved && <span className="solved">تم الحل</span>}
+      </header>
+      <Markdown text={exercise.body} />
+      <div className="panes">
+        <Editor lang={runner.info.lang} value={code} label={`محرر ${exercise.title}`} errorAt={runner.result?.error?.line} onChange={change} onSubmit={() => void check()} />
+        <Output runner={runner} />
+      </div>
+      <div className="actions">
+        <button type="button" className="primary" disabled={runner.busy} onClick={() => void check()}>تحقّق من الحل</button>
+        {!runner.info.visual && <button type="button" disabled={runner.busy} onClick={plainRun}>شغّل فقط</button>}
+        {hints < exercise.hints.length && (
+          <button type="button" onClick={() => setHints(hints + 1)}>{hints ? 'تلميح آخر' : 'أعطني تلميحًا'}</button>
+        )}
+        <button type="button" onClick={() => setShowSolution(!showSolution)}>{showSolution ? 'أخفِ الحل' : 'اعرض الحل'}</button>
+        {code !== exercise.starter && (
+          <button type="button" onClick={() => { change(exercise.starter); progress.clearCode(activity); }}>ابدأ من جديد</button>
+        )}
+      </div>
+      <Checks tests={tests} passed={passed} />
+      {hints > 0 && (
+        <ol className="hints">
+          {exercise.hints.slice(0, hints).map((hint, i) => <li key={i}><Markdown text={hint} /></li>)}
+        </ol>
+      )}
+      {showSolution && <Solution code={exercise.solution} lang={runner.info.lang} />}
+    </section>
+  );
+}
+
+export function Checks({ tests, passed }: { tests: RunResult['tests']; passed: boolean }) {
+  if (!tests.length) return null;
+  return (
+    <div className={passed ? 'checks passed' : 'checks'} role="status">
+      <p>{passed ? 'ممتاز، كل الشروط تحققت.' : `تحقق ${tests.filter((t) => t.ok).length} من ${tests.length}. راجع الشروط الناقصة:`}</p>
+      <ul>
+        {tests.map((test, i) => (
+          <li key={i} className={test.ok ? 'ok' : 'no'}>
+            <span className="visually-hidden">{test.ok ? 'تحقق: ' : 'لم يتحقق: '}</span>
+            <Markdown inline text={test.name} />
+            {!test.ok && test.message && <small><bdi>{test.message}</bdi></small>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function Solution({ code, lang }: { code: string; lang: string }) {
+  return (
+    <div className="solution">
+      <p className="quiet">حل واحد من عدة حلول صحيحة. الأفضل أن تفهمه ثم تكتبه بنفسك.</p>
+      <Markdown text={`\`\`\`\`${lang}\n${code}\n\`\`\`\``} />
+    </div>
+  );
+}
