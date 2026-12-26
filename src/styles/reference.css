@@ -1,3 +1,12 @@
+/* Lab, challenges and glossary */
+.track.lab { inline-size: min(100% - 2rem, 76rem); }
+.track.lab > .workbench, .lab-shell, .challenge-sets { inline-size: 100%; }
+.lead + .safe { margin-block-start: -0.6rem; }
+.lab-examples { display: flex; flex-wrap: wrap; align-items: end; gap: 0.8rem 1.5rem; }
+.lab-examples label { display: grid; gap: 0.2rem; }
+.lab-shell { display: grid; gap: 1rem; }
+.lab-bench .editor { min-block-size: 20rem; }
+
 /* HTML reference */
 .filters { display: flex; flex-wrap: wrap; gap: 1rem; }
 .filters label { display: grid; gap: 0.2rem; }

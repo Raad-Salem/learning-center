@@ -16,6 +16,7 @@ import { Track } from './pages/Track.tsx';
 // The editor and highlighter are heavy, so only pages that show code load them.
 const LessonPage = lazy(() => import('./pages/Lesson.tsx').then((m) => ({ default: m.LessonPage })));
 const Review = lazy(() => import('./pages/Review.tsx').then((m) => ({ default: m.Review })));
+const Lab = lazy(() => import('./pages/Lab.tsx').then((m) => ({ default: m.Lab })));
 const HtmlElements = lazy(() => import('./pages/HtmlElements.tsx').then((m) => ({ default: m.HtmlElements })));
 const Verify = import.meta.env.DEV ? lazy(() => import('./pages/Verify.tsx').then((m) => ({ default: m.Verify }))) : undefined;
 
@@ -62,6 +63,7 @@ function App() {
         </Link>
         <nav aria-label="الصفحات">
           <NavLink to="/" end><Icon name="map" />الخريطة</NavLink>
+          <NavLink to="/lab"><Icon name="lab" />المختبر</NavLink>
           <NavLink to="/review"><Icon name="review" />مراجعة</NavLink>
           <NavLink to="/html-elements"><Icon name="tag" />عناصر HTML</NavLink>
         </nav>
@@ -75,6 +77,8 @@ function App() {
           <Route path="/t/:track/:lesson" element={<LessonPage />} />
           <Route path="/review" element={<Review />} />
           <Route path="/review/:track" element={<Review />} />
+          <Route path="/lab" element={<Lab />} />
+          <Route path="/lab/:engine" element={<Lab />} />
           <Route path="/html-elements" element={<HtmlElements />} />
           {Verify && <Route path="/dev/verify" element={<Verify />} />}
           <Route path="*" element={<NotFound />} />
