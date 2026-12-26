@@ -68,7 +68,8 @@ function syntaxError(code: string): RunResult['error'] {
     const match = /\((\d+):\d+\)$/.exec((error as Error).message);
     return {
       message: `SyntaxError: ${(error as Error).message.replace(/^Error transforming.*?: /, '').replace(/\s*\(\d+:\d+\)$/, '')}`,
-      line: match ? Math.max(1, Number(match[1]) - 1) : undefined,
+      // A missing bracket is only noticed after the last line, so point at the last line instead.
+      line: match ? Math.min(code.trimEnd().split('\n').length, Math.max(1, Number(match[1]) - 1)) : undefined,
     };
   }
 }

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Exercise } from '../content/types.ts';
+import type { EngineId, Exercise } from '../content/types.ts';
 import { engines } from '../engines/index.ts';
 import type { LogLine, ResultTable, RunResult } from '../engines/types.ts';
+import { explain } from '../lib/explain.ts';
 import { progress, useProgress } from '../lib/progress.ts';
 import { Editor } from './Editor.tsx';
 import { Markdown } from './Markdown.tsx';
@@ -9,7 +10,7 @@ import { Markdown } from './Markdown.tsx';
 type Source = Pick<Exercise, 'engine' | 'starter' | 'solution' | 'check' | 'setup'>;
 
 /** Runs code for one exercise or example and keeps its latest output. */
-function useRunner(source: Source, code: string) {
+export function useRunner(source: Source, code: string) {
   const { engine: engineId, setup, check, solution } = source;
   const info = engines[engineId];
   const preview = useRef<HTMLDivElement>(null);
@@ -49,7 +50,7 @@ function useRunner(source: Source, code: string) {
     }
   };
 
-  return { info, preview, logs, result, status, busy, run };
+  return { engineId, code, info, preview, logs, result, status, busy, run };
 }
 
 export function Table({ table }: { table: ResultTable }) {
@@ -70,8 +71,16 @@ export function Table({ table }: { table: ResultTable }) {
   );
 }
 
-function Output({ runner }: { runner: ReturnType<typeof useRunner> }) {
-  const { info, preview, logs, result, status } = runner;
+export type Runner = ReturnType<typeof useRunner>;
+
+export function Explained({ engine, message, code }: { engine: EngineId; message: string; code?: string }) {
+  const text = explain(engine, message, code);
+  return text ? <div className="explained"><strong>بالعربي: </strong><Markdown inline text={text} /></div> : null;
+}
+
+export function Output({ runner }: { runner: Runner }) {
+  const { engineId, code, info, preview, logs, result, status } = runner;
+  const failure = result?.error?.message ?? logs.findLast((line) => line.level === 'error')?.text;
   const nothing = !logs.length && !result?.error && !result?.tables?.length;
   return (
     <div className="output">
@@ -83,6 +92,7 @@ function Output({ runner }: { runner: ReturnType<typeof useRunner> }) {
           <bdi>{result.error.message}</bdi>
         </p>
       )}
+      {failure && <Explained engine={engineId} message={failure} code={code} />}
       {logs.length > 0 && (
         <div className="console" dir="ltr" role="log" aria-label="مخرجات الكود">
           {logs.map((line, i) => <pre key={i} className={line.level} dir="auto">{line.text || ' '}</pre>)}
@@ -95,7 +105,7 @@ function Output({ runner }: { runner: ReturnType<typeof useRunner> }) {
 }
 
 /** Redraws visual output shortly after the learner stops typing. Returns a way to cancel a redraw that is still waiting. */
-function useAutoPreview(active: boolean, code: string, run: () => void) {
+export function useAutoPreview(active: boolean, code: string, run: () => void) {
   const latest = useRef(run);
   useEffect(() => {
     latest.current = run;
