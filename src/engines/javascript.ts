@@ -1,6 +1,7 @@
 import { transform } from 'sucrase';
 import harness from './harness.js?raw';
-import type { Engine, RunRequest, RunResult, TestResult } from './types.ts';
+import { instrument } from './trace.ts';
+import { type Engine, type RunRequest, type RunResult, STEP_LIMIT, type TestResult } from './types.ts';
 
 const TIME_LIMIT = 6000;
 /** Code that is only waiting, for example on a slow network, gets longer than code that is stuck. */
@@ -41,6 +42,24 @@ globalThis.prompt = (question = '') => {
   return answer;
 };
 globalThis.alert = (text) => console.log(text);
+
+let steps = 0;
+let printed = 0;
+const report = globalThis.__lcPost;
+globalThis.__lcPost = (message) => { if (message.type === 'log') printed++; report(message); };
+globalThis.__lcStep = (line, place, read) => {
+  if (++steps > ${STEP_LIMIT}) return;
+  const vars = [];
+  for (const [name, get] of read()) {
+    try {
+      const value = get();
+      if (typeof value !== 'function') vars.push([name, __lc.inspect(value, 1).slice(0, 200)]);
+    } catch {
+      // Declared further down, so it does not exist yet.
+    }
+  }
+  report({ type: 'step', step: { line, place, vars, logs: printed } });
+};
 
 const fail = (error) => {
   const match = /<anonymous>:(\\d+):\\d+/.exec(error?.stack ?? '');
@@ -90,6 +109,7 @@ export function runInWorker(request: RunRequest, code = request.code): Promise<R
   return new Promise((resolve) => {
     const worker = new Worker(workerUrl);
     let ran = false;
+    let steps = 0;
     const finish = (result: RunResult) => {
       clearTimeout(timer);
       worker.terminate();
@@ -108,7 +128,11 @@ export function runInWorker(request: RunRequest, code = request.code): Promise<R
     }, TIME_LIMIT);
     worker.onmessage = ({ data }) => {
       if (data.type === 'log') request.onLog?.({ level: data.level, text: data.text });
-      else if (data.type === 'ran') ran = true;
+      else if (data.type === 'step') {
+        request.onStep?.(data.step);
+        // Enough to follow by eye. A loop that never ends would go on forever.
+        if (++steps === STEP_LIMIT) finish({ tests: [] });
+      } else if (data.type === 'ran') ran = true;
       else if (data.type === 'pong') {
         clearTimeout(timer);
         timer = setTimeout(
@@ -125,5 +149,6 @@ export function runInWorker(request: RunRequest, code = request.code): Promise<R
 
 export const javascript: Engine = async (request) => {
   const error = syntaxError(request.code);
-  return error ? { error, tests: [] } : runInWorker(request);
+  if (error) return { error, tests: [] };
+  return runInWorker(request, request.onStep ? instrument(request.code) : request.code);
 };

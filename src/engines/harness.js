@@ -1,7 +1,7 @@
 // Shared by every place that runs learner JavaScript (worker and iframes).
 // Loaded as text and injected before the learner's code, so it must stay dependency-free.
 (() => {
-  const post = globalThis.__lcPost;
+  const post = (message) => globalThis.__lcPost(message);
 
   const inspect = (value, depth = 0, seen = []) => {
     if (typeof value === 'string') return depth === 0 ? value : JSON.stringify(value);

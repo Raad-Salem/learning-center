@@ -14,6 +14,17 @@ export interface ResultTable {
   rows: string[][];
 }
 
+/** The program frozen just before one line runs. Line 0 is the end of the program. */
+export interface Step {
+  line: number;
+  place: string;
+  vars: [name: string, value: string][];
+  /** Lines printed so far. */
+  logs: number;
+}
+
+export const STEP_LIMIT = 300;
+
 export interface RunRequest {
   code: string;
   setup: string;
@@ -26,6 +37,8 @@ export interface RunRequest {
   onLog?: (line: LogLine) => void;
   /** What the user will type, one line for each input() or prompt(). */
   typed?: string[];
+  /** Given to watch the program line by line. JavaScript and Python only. */
+  onStep?: (step: Step) => void;
   /** Called while an engine downloads what it needs. */
   onStatus?: (message: string) => void;
 }

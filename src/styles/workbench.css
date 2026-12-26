@@ -48,6 +48,23 @@
 .typed { display: grid; gap: 0.3rem; font-weight: 600; }
 .typed textarea { font-family: var(--mono); inline-size: 100%; resize: vertical; }
 
+/* The program, one line at a time */
+.stepper { display: grid; gap: 0.8rem; }
+.step-code { background: #07232a; color: #e4f1ef; border: 1px solid #1b434d; border-radius: 12px; padding: 0.6rem 0; margin: 0; max-block-size: 16rem; overflow: auto; list-style: none; counter-reset: line; font: 400 0.88rem/1.8 var(--mono); position: relative; }
+.step-code li { counter-increment: line; padding-inline: 0.7rem 1rem; border-inline-start: 4px solid transparent; white-space: pre; inline-size: max-content; min-inline-size: 100%; }
+.step-code li::before { content: counter(line); display: inline-block; inline-size: 2ch; margin-inline-end: 1.2ch; text-align: right; color: #8fb0b4; }
+.step-code li.now { background: #1d4a52; border-color: var(--lamp); }
+.step-code code { font: inherit; background: none; padding: 0; color: inherit; }
+.step-said { display: grid; gap: 0.2rem; min-block-size: 4.2rem; align-content: start; }
+.step-range { display: flex; align-items: center; gap: 0.7rem; flex: 1; min-inline-size: 11rem; white-space: nowrap; }
+.step-range input { flex: 1; min-inline-size: 4rem; padding: 0; accent-color: var(--lamp-edge); }
+.step-state { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.8rem; align-items: start; }
+.step-state h4 { margin: 0 0 0.3rem; font-size: 0.95rem; font-weight: 600; }
+.step-state dl { display: grid; gap: 0.3rem; }
+.step-state dl div { display: flex; gap: 0.8rem; justify-content: space-between; padding: 0.2rem 0.7rem; border-radius: 8px; border: 1.5px solid var(--rule); font: 400 0.88rem/1.7 var(--mono); }
+.step-state dl .fresh { border-color: var(--lamp-edge); background: color-mix(in srgb, var(--lamp) 18%, transparent); }
+.step-state dd { overflow-wrap: anywhere; }
+
 .terminal { border-radius: 12px; padding: 0.9rem 1rem; block-size: 22rem; overflow: auto; font: 400 0.88rem/1.6 var(--mono); }
 .terminal pre { margin: 0; font: inherit; white-space: pre; }
 .terminal .reply { color: #a6c6c8; }

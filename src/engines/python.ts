@@ -25,6 +25,7 @@ export const python: Engine = (request) => {
         };
         current.onmessage = ({ data }) => {
           if (data.type === 'log') request.onLog?.({ level: data.level, text: data.text });
+          else if (data.type === 'step') request.onStep?.(data.step);
           else if (data.type === 'ready') {
             // The clock restarts once Python is loaded, so a slow download is not mistaken for a stuck loop.
             clearTimeout(timer);
@@ -34,7 +35,7 @@ export const python: Engine = (request) => {
         };
         current.onerror = (event) => kill(event.message || NOT_LOADED);
         timer = setTimeout(() => kill(NOT_LOADED), DOWNLOAD_LIMIT);
-        current.postMessage({ code: request.code, check: request.check, setup: request.setup, typed: request.typed ?? [] });
+        current.postMessage({ code: request.code, check: request.check, setup: request.setup, typed: request.typed ?? [], watch: !!request.onStep });
       }),
   );
   queue = job;

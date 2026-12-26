@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import type { EngineId, Exercise } from '../content/types.ts';
 import { engines } from '../engines/index.ts';
-import type { LogLine, ResultTable, RunResult } from '../engines/types.ts';
+import type { LogLine, ResultTable, RunResult, Step } from '../engines/types.ts';
 import { explain } from '../lib/explain.ts';
 import { browserKnows, lintPage, type Note } from '../lib/lint.ts';
 import { progress, useProgress } from '../lib/progress.ts';
 import { Editor } from './Editor.tsx';
 import { Markdown } from './Markdown.tsx';
+import { Stepper } from './Stepper.tsx';
 
 type Source = Pick<Exercise, 'engine' | 'starter' | 'solution' | 'check' | 'setup'>;
+
+const steppable = (engine: EngineId) => engine === 'js' || engine === 'python';
 
 /** Runs code for one exercise or example and keeps its latest output. */
 export function useRunner(source: Source, code: string) {
@@ -21,14 +24,18 @@ export function useRunner(source: Source, code: string) {
   const [busy, setBusy] = useState(false);
   /** Pages only: mistakes the browser skipped without saying anything. */
   const [notes, setNotes] = useState<Note[]>([]);
+  const [film, setFilm] = useState<{ steps: Step[]; code: string; printed: string[] }>();
   const [typed, setTyped] = useState('');
-  const asks = (engineId === 'js' || engineId === 'python') && /\b(input|prompt)\s*\(/.test(code);
+  const asks = steppable(engineId) && /\b(input|prompt)\s*\(/.test(code);
   const turn = useRef(0);
 
-  const run = async (checking: boolean): Promise<RunResult> => {
+  const run = async (checking: boolean, watching = false): Promise<RunResult> => {
     const mine = ++turn.current;
     const current = () => mine === turn.current;
+    const steps: Step[] = [];
+    const printed: string[] = [];
     setLogs([]);
+    setFilm(undefined);
     setBusy(true);
     try {
       const engine = await info.load();
@@ -39,12 +46,17 @@ export function useRunner(source: Source, code: string) {
         solution: checking ? solution : '',
         host: preview.current ?? undefined,
         typed: asks ? typed.split('\n').slice(0, typed ? undefined : 0) : [],
-        onLog: (line) => current() && setLogs((all) => (all.length < 500 ? [...all, line] : all)),
+        onStep: watching ? (step) => steps.push(step) : undefined,
+        onLog: (line) => {
+          printed.push(line.text);
+          if (current()) setLogs((all) => (all.length < 500 ? [...all, line] : all));
+        },
         onStatus: (message) => current() && setStatus(message),
       });
       if (current()) {
         setResult(outcome);
         if (engineId === 'html') setNotes(lintPage(code, browserKnows));
+        if (steps.length) setFilm({ steps, code, printed });
       }
       return outcome;
     } catch (error) {
@@ -59,7 +71,7 @@ export function useRunner(source: Source, code: string) {
     }
   };
 
-  return { engineId, code, info, preview, logs, result, status, busy, notes, asks, typed, setTyped, run };
+  return { engineId, code, info, preview, logs, result, status, busy, notes, film, asks, typed, setTyped, run };
 }
 
 export function Table({ table }: { table: ResultTable }) {
@@ -98,8 +110,13 @@ export function Typed({ runner }: { runner: Runner }) {
   );
 }
 
+export function StepButton({ runner, onClick }: { runner: Runner; onClick?: () => void }) {
+  if (!steppable(runner.engineId)) return null;
+  return <button type="button" disabled={runner.busy} onClick={() => { onClick?.(); void runner.run(false, true); }}>شاهده خطوة خطوة</button>;
+}
+
 export function Output({ runner }: { runner: Runner }) {
-  const { engineId, code, info, preview, logs, result, status, notes } = runner;
+  const { engineId, code, info, preview, logs, result, status, notes, film } = runner;
   const failure = result?.error?.message ?? logs.findLast((line) => line.level === 'error')?.text;
   const nothing = !logs.length && !result?.error && !result?.tables?.length;
   return (
@@ -119,13 +136,14 @@ export function Output({ runner }: { runner: Runner }) {
           <ul>{notes.map((note) => <li key={note.line + note.text}>سطر {note.line}: <Markdown inline text={note.text} /></li>)}</ul>
         </div>
       )}
-      {logs.length > 0 && (
+      {film && <Stepper film={film} lang={info.lang} />}
+      {logs.length > 0 && !film && (
         <div className="console" dir="ltr" role="log" aria-label="مخرجات الكود">
           {logs.map((line, i) => <pre key={i} className={line.level} dir="auto">{line.text || ' '}</pre>)}
         </div>
       )}
       {result?.tables?.map((table, i) => <Table key={i} table={table} />)}
-      {!info.visual && nothing && !status && <p className="quiet">{result ? 'اشتغل الكود بدون أي مخرجات.' : 'شغّل الكود لترى النتيجة هنا.'}</p>}
+      {!info.visual && nothing && !status && <p className="quiet">{film ? null : result ? 'اشتغل الكود بدون أي مخرجات.' : 'شغّل الكود لترى النتيجة هنا.'}</p>}
     </div>
   );
 }
@@ -160,6 +178,7 @@ export function LiveExample({ engine, code: original, setup }: { engine: Exercis
       <Typed runner={runner} />
       <div className="actions">
         <button type="button" className="primary" disabled={runner.busy} onClick={() => void runner.run(false)}>شغّل المثال</button>
+        <StepButton runner={runner} />
         {code !== original && <button type="button" onClick={() => setCode(original)}>أعد المثال الأصلي</button>}
         <span className="quiet">عدّل الكود وجرّب</span>
       </div>
@@ -210,6 +229,7 @@ export function ExerciseBlock({ exercise, activity }: { exercise: Exercise; acti
       <div className="actions">
         <button type="button" className="primary" disabled={runner.busy} onClick={() => void check()}>تحقّق من الحل</button>
         {!runner.info.visual && <button type="button" disabled={runner.busy} onClick={plainRun}>شغّل فقط</button>}
+        <StepButton runner={runner} onClick={() => setChecked(false)} />
         {hints < exercise.hints.length && (
           <button type="button" onClick={() => setHints(hints + 1)}>{hints ? 'تلميح آخر' : 'أعطني تلميحًا'}</button>
         )}
