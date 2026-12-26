@@ -1,0 +1,26 @@
+/* Simulators */
+.sim { background: var(--surface); border: 2.5px solid var(--line); border-radius: 18px; padding: 1.3rem; display: grid; gap: 1rem; }
+.sim .big { font: 600 clamp(1.4rem, 5vw, 2.2rem) / 1.3 var(--mono); text-align: center; }
+.servers { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.8rem; }
+.servers li { display: grid; gap: 0.25rem; justify-items: start; border: 1.5px solid var(--rule); border-radius: 10px; padding: 0.8rem 1rem; }
+.servers .down { background: var(--bad-bg); }
+.servers meter { inline-size: 100%; }
+.grid-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.8rem; }
+.grid-fields.wide { grid-template-columns: 1fr; }
+.grid-fields label { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.2rem; }
+.grid-fields .right input { border-color: var(--good); background: var(--good-bg); }
+.grid-fields .wrong input { border-color: var(--bad); background: var(--bad-bg); }
+.grid-fields small { color: var(--bad); text-align: start; }
+.bits { display: flex; justify-content: center; gap: 0.4rem; }
+.bits button { display: grid; justify-items: center; flex: 1; max-inline-size: 4.2rem; padding: 0.4rem 0; font: 600 1.5rem/1.4 var(--mono); }
+.bits button small { font-size: 0.75rem; font-weight: 400; }
+.bits button[aria-pressed='true'] { background: var(--lamp); color: var(--on-lamp); border-color: var(--lamp-edge); }
+.bits button[aria-pressed='true'] small { color: inherit; }
+.serp { background: #fff; color: #3c4043; border: 1px solid var(--rule); border-radius: 8px; padding: 1rem 1.2rem; max-inline-size: 38rem; font: 400 0.95rem/1.6 var(--sans); }
+.serp cite { display: block; font-style: normal; font-size: 0.85rem; text-align: right; }
+.serp-title { color: #1a0dab; font-size: 1.2rem; }
+
+@media (max-width: 45rem) {
+  .bits { gap: 0.25rem; }
+  .bits button { font-size: 1.1rem; }
+}

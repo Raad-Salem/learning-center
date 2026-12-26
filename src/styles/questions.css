@@ -1,0 +1,25 @@
+/* Questions */
+.activity { position: relative; background: var(--surface); border: 1.5px solid var(--rule); border-radius: 18px; padding: 1.3rem 1.4rem; }
+.track .activity { margin-block: 0.6rem 1rem; }
+.activity > .solved { position: absolute; inset-block-start: 1.1rem; inset-inline-end: 1.2rem; }
+.activity:has(> .solved) .question > :first-child { padding-inline-end: 6rem; }
+.question { display: grid; gap: 0.9rem; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.question legend { padding: 0; margin-block-end: 0.8rem; inline-size: 100%; }
+.question > .prose:first-child, .question legend .prose { font-weight: 500; }
+.options { display: grid; gap: 0.5rem; }
+.options button { text-align: start; font-weight: 350; font-size: 1.03rem; padding: 0.7rem 1.1rem; }
+.options button:hover:not(:disabled) { background: color-mix(in srgb, var(--link) 7%, var(--surface)); }
+.options .right, input.right { border-color: var(--good); background: var(--good-bg); }
+.options .wrong, input.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.verdict p:first-child { font-weight: 600; }
+.verdict.right > p { color: var(--good); }
+.verdict.wrong > p { color: var(--bad); }
+.answer { display: grid; gap: 0.3rem; }
+.answer textarea { font-family: var(--mono); resize: vertical; }
+.question .code input { font: inherit; padding: 0 0.4rem; border-radius: 6px; background: #123b45; border-color: #4a7a84; }
+.order { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
+.order li { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; color-scheme: dark; background: #07232a; color: #e4f1ef; border-radius: 10px; padding: 0.4rem 0.5rem 0.4rem 1rem; cursor: grab; }
+.order li.dragged { opacity: 0.4; }
+.order code { background: none; white-space: pre-wrap; }
+.order span:last-child { white-space: nowrap; }
+.order button { padding: 0.3rem 0.75rem; }

@@ -1,0 +1,13 @@
+/* HTML reference */
+.filters { display: flex; flex-wrap: wrap; gap: 1rem; }
+.filters label { display: grid; gap: 0.2rem; }
+.elements { list-style: none; padding: 0; }
+.elements li { border-block-end: 1px solid var(--rule); }
+.elements li > button { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: 0.3rem 1rem; align-items: center; inline-size: 100%; text-align: start; font-weight: 350; padding: 0.8rem 0.6rem; }
+.elements li > button code { justify-self: start; }
+.elements .workbench { margin-block-end: 1rem; }
+
+@media (max-width: 45rem) {
+  .elements li > button { grid-template-columns: 1fr auto; }
+  .elements li > button span { grid-column: 1 / -1; grid-row: 2; }
+}

@@ -1,0 +1,61 @@
+/* Where code gets written and run */
+/* Code always sits on a dark screen, in both themes. */
+.code, .editor, .console, .terminal { color-scheme: dark; background: #07232a; color: #e4f1ef; border: 1px solid #1b434d; }
+.code { border-radius: 12px; padding: 0.9rem 1.1rem; overflow-x: auto; font: 400 0.92rem/1.75 var(--mono); text-align: left; }
+.code code { font: inherit; background: none; padding: 0; overflow-wrap: normal; }
+.workbench { margin-inline: 0; background: var(--surface); border: 1.5px solid var(--rule); border-radius: 18px; padding: 1.1rem; display: grid; gap: 0.9rem; }
+.workbench.exercise { border: 2.5px solid var(--line); }
+.workbench > header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.solved { color: var(--on-lamp); background: var(--lamp); font-weight: 600; font-size: 0.88rem; padding: 0.15rem 0.8rem; border-radius: 7px; white-space: nowrap; }
+.panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 0.9rem; }
+.panes > * { min-inline-size: 0; }
+.editor { border-radius: 12px; overflow: hidden; min-block-size: 9rem; display: grid; }
+.cm-editor { font-size: 0.9rem; max-block-size: 30rem; }
+.cm-editor.cm-focused { outline: 2px solid var(--lamp); outline-offset: -2px; border-radius: 12px; }
+.cm-editor .cm-scroller { font-family: var(--mono); line-height: 1.7; }
+.cm-editor .cm-gutters { background: transparent; border: 0; color: #8fb0b4; }
+.cm-editor .cm-content { caret-color: var(--ink); }
+.cm-editor .cm-cursor { border-color: var(--ink); }
+.cm-editor .cm-tooltip { background: var(--surface); border: 1px solid var(--rule); color: var(--ink); }
+.cm-editor .cm-error-line { background: var(--bad-bg); }
+.output { display: grid; gap: 0.7rem; align-content: start; }
+.output:has(> .preview:only-child) { align-content: stretch; }
+.preview { background: #fff; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; min-block-size: 15rem; block-size: 100%; display: grid; }
+.preview iframe { inline-size: 100%; block-size: 100%; min-block-size: 15rem; border: 0; color-scheme: light; }
+.console { border-radius: 12px; padding: 0.7rem 1rem; max-block-size: 22rem; overflow: auto; }
+.console pre { margin: 0; font: 400 0.88rem/1.7 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.console .error { color: var(--bad); }
+.console .warn, .console .info { color: var(--soft); }
+.run-error { background: var(--bad-bg); color: var(--bad); border-radius: 12px; padding: 0.6rem 1rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.result-table td { font: 400 0.86rem/1.6 var(--mono); }
+.result-table th { font: 600 0.86rem/1.6 var(--mono); }
+.result-table .null { color: var(--soft); font-style: italic; }
+.checks { border-radius: 12px; padding: 0.9rem 1.2rem; background: var(--bad-bg); }
+.checks.passed { background: var(--good-bg); animation: rise 0.3s ease-out; }
+.checks > p { font-weight: 600; }
+.checks ul { list-style: none; padding: 0; }
+.checks li { padding-inline-start: 1.7rem; position: relative; }
+.checks li::before { position: absolute; inset-inline-start: 0; font-weight: 700; }
+.checks .ok::before { content: '✓'; color: var(--good); }
+.checks .no::before { content: '✕'; color: var(--bad); }
+.checks small { display: block; color: var(--bad); overflow-wrap: anywhere; }
+.hints { padding-inline-start: 1.5rem; }
+
+.terminal { border-radius: 12px; padding: 0.9rem 1rem; block-size: 22rem; overflow: auto; font: 400 0.88rem/1.6 var(--mono); }
+.terminal pre { margin: 0; font: inherit; white-space: pre; }
+.terminal .reply { color: #a6c6c8; }
+.terminal .error { color: #ff9d92; }
+.terminal label { display: flex; gap: 1ch; }
+.terminal input { flex: 1; min-inline-size: 0; background: none; border: 0; padding: 0; color: inherit; border-radius: 0; }
+.terminal input:focus { outline: none; }
+.terminal:focus-within { box-shadow: 0 0 0 3px var(--lamp); }
+
+/* Syntax colours sit outside any layer so they win over the editor's own rules. */
+.tok-keyword, .tok-operatorKeyword { color: #d3a8ff; }
+.tok-string, .tok-string2 { color: #9be3a8; }
+.tok-comment { color: #84a3a8; font-style: italic; }
+.tok-number, .tok-bool, .tok-atom { color: #ffb98a; }
+.tok-typeName, .tok-className, .tok-namespace { color: #6fdcec; }
+.tok-propertyName, .tok-labelName { color: #9cc8ff; }
+.tok-definition { font-weight: 600; color: #ffd873; }
+.tok-invalid { text-decoration: underline wavy #ff9d92; }

@@ -44,7 +44,7 @@ export function inkOn(color: string): string {
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   }) as [number, number, number];
   const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return 1.05 / (light + 0.05) >= (light + 0.05) / 0.0637 ? '#ffffff' : '#14213d';
+  return 1.05 / (light + 0.05) >= (light + 0.05) / 0.0732 ? '#ffffff' : '#0a2e36';
 }
 
 /** Arabic plural for a counted noun: 1, 2, 3-10, then 11 and up. */
@@ -55,5 +55,7 @@ export function count(n: number, [one, two, few, many]: [string, string, string,
   return `${n} ${rest >= 3 && rest <= 10 ? few : many}`;
 }
 export const lessonsCount = (n: number) => (n === 0 ? 'لا دروس بعد' : count(n, ['درس واحد', 'درسان', 'دروس', 'درسًا']));
+export const stationsCount = (n: number) => count(n, ['محطة واحدة', 'محطتان', 'محطات', 'محطة']);
+export const daysCount = (n: number) => count(n, ['يوم واحد', 'يومان', 'أيام', 'يومًا']);
 export const hoursCount = (n: number) => count(n, ['ساعة واحدة', 'ساعتان', 'ساعات', 'ساعة']);
 export const minutesCount = (n: number) => count(n, ['دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة']);

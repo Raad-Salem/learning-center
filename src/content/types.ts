@@ -76,6 +76,8 @@ export interface Lesson extends LessonMeta {
 
 export interface TrackMeta {
   id: string;
+  /** One or two letters shown in the line's round badge, like the badges on metro signs. */
+  code: string;
   name: string;
   tagline: string;
   color: string;

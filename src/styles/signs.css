@@ -1,0 +1,12 @@
+.bullet { display: inline-grid; place-items: center; flex: none; inline-size: 3rem; block-size: 3rem; border-radius: 50%; background: var(--line); color: var(--on-line); font: 700 1.15rem/1 var(--display); direction: ltr; }
+.strip { position: relative; display: flex; align-items: center; justify-content: space-between; block-size: 16px; background: linear-gradient(var(--line), var(--line)) center / 100% 6px no-repeat; }
+.strip i { inline-size: 11px; block-size: 11px; border-radius: 50%; background: var(--surface); border: 2.5px solid var(--ink); }
+.night .strip i { background: var(--night); border-color: var(--on-night); }
+.strip i.lit { background: var(--lamp); }
+
+.week { list-style: none; padding: 0; display: flex; gap: 0.55rem; }
+.week li { display: grid; justify-items: center; gap: 0.25rem; font-size: 0.85rem; color: var(--soft); }
+.week i { inline-size: 2.1rem; block-size: 2.1rem; border-radius: 50%; border: 2px solid var(--rule); background: var(--surface); }
+.night .week i { background: var(--night); border-color: var(--night-rule); }
+.week .today i { border-style: dashed; border-color: var(--lamp-edge); }
+.week .lit i { background: var(--lamp); border: 2px solid var(--lamp); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lamp) 28%, transparent); }

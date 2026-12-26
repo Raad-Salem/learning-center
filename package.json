@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "engines": { "node": ">=22.22.0" },
+  "engines": {
+    "node": ">=22.22.0"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -29,6 +31,7 @@
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.5",
     "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/changa": "^6.0.0",
     "@fontsource-variable/jetbrains-mono": "^5.0.0",
     "@fontsource-variable/readex-pro": "^5.0.0",
     "@lezer/highlight": "^1.2.5",

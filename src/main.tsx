@@ -1,9 +1,14 @@
 import '@fontsource-variable/readex-pro';
 import '@fontsource-variable/jetbrains-mono';
-import './styles.css';
+import '@fontsource-variable/changa';
+import './styles/index.css';
 import { lazy, StrictMode, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router';
+import { Icon } from './components/Signs.tsx';
+import { daysCount } from './lib/catalog.ts';
+import { useProgress } from './lib/progress.ts';
+import { streak } from './lib/streak.ts';
 import { Home } from './pages/Home.tsx';
 import { NotFound } from './pages/NotFound.tsx';
 import { Track } from './pages/Track.tsx';
@@ -21,7 +26,9 @@ function ThemeButton() {
   return (
     <button
       type="button"
-      className="plain"
+      className="plain icon-button"
+      aria-label={dark ? 'الوضع الفاتح' : 'الوضع الداكن'}
+      title={dark ? 'الوضع الفاتح' : 'الوضع الداكن'}
       onClick={() => {
         const theme = dark ? 'light' : 'dark';
         document.documentElement.dataset.theme = theme;
@@ -33,29 +40,32 @@ function ThemeButton() {
         setDark(!dark);
       }}
     >
-      {dark ? 'الوضع الفاتح' : 'الوضع الداكن'}
+      <Icon name={dark ? 'sun' : 'moon'} />
     </button>
   );
 }
 
 function App() {
   const { pathname } = useLocation();
+  const inARow = streak(useProgress().days);
   useEffect(() => {
     scrollTo(0, 0);
   }, [pathname]);
   return (
     <>
       <title>مركز التعلّم</title>
-      <header className="site">
+      <a className="skip" href="#content" onClick={(event) => { event.preventDefault(); const main = document.querySelector('main')!; main.tabIndex = -1; main.focus(); }}>انتقل إلى المحتوى</a>
+      <header className="site night">
         <Link to="/" className="brand">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M29 9H20L12 23H3" /><circle cx="16" cy="16" r="5" /></svg>
+          <svg viewBox="0 0 44 32" aria-hidden="true"><path d="M41 6H30L14 26H3" /><circle cx="22" cy="16" r="6.5" /></svg>
           مركز التعلّم
         </Link>
         <nav aria-label="الصفحات">
-          <NavLink to="/" end>المسارات</NavLink>
-          <NavLink to="/review">مراجعة</NavLink>
-          <NavLink to="/html-elements">عناصر HTML</NavLink>
+          <NavLink to="/" end><Icon name="map" />الخريطة</NavLink>
+          <NavLink to="/review"><Icon name="review" />مراجعة</NavLink>
+          <NavLink to="/html-elements"><Icon name="tag" />عناصر HTML</NavLink>
         </nav>
+        {inARow > 0 && <p className="streak" title="أيام التعلّم على التوالي"><Icon name="lamp" /><span className="visually-hidden">أيام التعلّم على التوالي: </span>{daysCount(inARow)}</p>}
         <ThemeButton />
       </header>
       <Suspense fallback={<p className="quiet loading" role="status">نحمّل الصفحة…</p>}>
@@ -70,6 +80,9 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      <footer className="site-end night">
+        <p>مركز التعلّم مشروع مفتوح للجميع. وجدت خطأ أو تريد إضافة درس؟ <a href="https://github.com/Raad-Salem/learning-center">افتح المشروع على GitHub</a></p>
+      </footer>
     </>
   );
 }

@@ -1,0 +1,91 @@
+/* A metro at night: deep petrol for the city, warm lamplight for everything the learner has done or should do next. */
+:root {
+  color-scheme: light dark;
+  --night: #0a2e36;
+  --night-raised: #13424d;
+  --night-rule: #285964;
+  --on-night: #eef7f5;
+  --on-night-soft: #adcccd;
+  --lamp: #ffb82e;
+  --lamp-edge: #c07f00;
+  --on-lamp: #0a2e36;
+  --ground: light-dark(#f2f7f6, #061c22);
+  --surface: light-dark(#ffffff, #0c2a32);
+  --ink: light-dark(#0c2b31, #e9f4f2);
+  --soft: light-dark(#466168, #a6c1c4);
+  --rule: light-dark(#d2e0de, #1f4752);
+  --link: light-dark(#08626f, #84dfe7);
+  --good: light-dark(#0b6b4e, #74dcb5);
+  --good-bg: light-dark(#dff4ea, #123c33);
+  --bad: light-dark(#a8261c, #ff9d92);
+  --bad-bg: light-dark(#fcebe8, #432622);
+  --code-bg: light-dark(#e3eeec, #143b45);
+  --line: var(--lamp);
+  --on-line: var(--on-lamp);
+  --display: 'Changa Variable', 'Readex Pro Variable', system-ui, sans-serif;
+  --sans: 'Readex Pro Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', 'Readex Pro Variable', monospace;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+*, ::before, ::after { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 350 1.0625rem/1.85 var(--sans); }
+#root { min-block-size: 100dvh; display: flex; flex-direction: column; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.3; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem); font-weight: 700; }
+h2 { font-size: 1.7rem; font-weight: 650; }
+h3 { font-size: 1.25rem; font-weight: 650; }
+p, ul, ol, dl, dd, pre { margin: 0; }
+/* Learners must see the exact characters they have to type, so no ligatures. */
+code, kbd, pre, .editor, .terminal { font-variant-ligatures: none; }
+strong { font-weight: 600; }
+a { color: var(--link); text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 6px; }
+main { inline-size: min(100% - 2rem, 76rem); margin-inline: auto; padding-block: 2.5rem 5rem; flex: 1; }
+main:focus { outline: none; }
+.quiet, small { color: var(--soft); font-size: 0.92rem; }
+.visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.loading { padding: 3rem 1rem; text-align: center; flex: 1; }
+
+/* Night areas look the same in both themes. */
+.night { color-scheme: dark; background: var(--night); color: var(--on-night); }
+.night a:not(.button) { color: inherit; }
+.night .lead, .night .quiet { color: var(--on-night-soft); }
+/* Paints the night to both edges of the window without making the page scroll sideways. */
+.hero, .line-head { border-image: linear-gradient(var(--night), var(--night)) fill 0 / 0 / 0 100vw; }
+
+button, .button {
+  display: inline-block; font: 500 0.98rem/1.5 var(--sans); color: var(--ink); background: var(--surface);
+  border: 1.5px solid var(--rule); border-radius: 10px; padding: 0.55rem 1.1rem; cursor: pointer; text-decoration: none;
+  transition: background-color 0.18s, border-color 0.18s, transform 0.12s, box-shadow 0.12s;
+}
+button:hover:not(:disabled), .button:hover { border-color: var(--link); }
+button:disabled { opacity: 0.5; cursor: default; }
+.big { font-size: 1.08rem; padding: 0.75rem 1.5rem; border-radius: 12px; }
+/* A key you can feel going down. */
+button.primary, .button.primary {
+  background: var(--lamp); color: var(--on-lamp); border-color: transparent; font-weight: 600; box-shadow: 0 3px 0 var(--lamp-edge);
+}
+button.primary:hover:not(:disabled), .button.primary:hover { background: #ffc75a; border-color: transparent; }
+button.primary:active:not(:disabled), .button.primary:active { transform: translateY(3px); box-shadow: 0 0 0 var(--lamp-edge); }
+.night button:not(.primary), .night .button:not(.primary) { background: transparent; color: var(--on-night); border-color: var(--night-rule); }
+.night button:not(.primary):hover, .night .button:not(.primary):hover { background: var(--night-raised); border-color: var(--on-night-soft); }
+button.plain { border-color: transparent; background: transparent; }
+button[aria-pressed='true'] { border-color: var(--ink); }
+input, textarea, select {
+  font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--rule); border-radius: 10px; padding: 0.5rem 0.8rem; max-inline-size: 100%;
+}
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+
+.choices { display: flex; flex-wrap: wrap; gap: 0.6rem; border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+.choices legend { font-weight: 600; padding: 0; margin-block-end: 0.6rem; }
+.choices input { position: absolute; opacity: 0; }
+.choices span { display: block; padding: 0.55rem 1.1rem; border: 1.5px solid var(--rule); border-radius: 10px; background: var(--surface); cursor: pointer; transition: background-color 0.18s, border-color 0.18s; }
+.choices span:hover { border-color: var(--link); }
+.choices input:checked + span { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.choices input:focus-visible + span { outline: 3px solid var(--link); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation: none !important; }
+}
