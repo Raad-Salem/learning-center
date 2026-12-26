@@ -69,8 +69,13 @@ export function MetroMap({ route }: { route?: string[] }) {
   const shown = (id: string) => !route || route.includes(id);
   const resume = resumeAt(done, last);
   const here = resume ? `${resume.track.id}/${resume.lesson.id}` : `${tracks[0]!.id}/${tracks[0]!.lessons[0]!.id}`;
+  // A phone shows only part of the map, so it opens around the station you are at.
+  const [trackHere, lessonHere] = here.split('/');
+  const lineHere = tracks.find((t) => t.id === trackHere)!;
+  const at = stationsOn(layout[trackHere!]!.path, lineHere.lessons.length)[lineHere.lessons.findIndex((l) => l.id === lessonHere)]!;
+  const around = { '--x': at[0] / WIDTH, '--y': at[1] / HEIGHT } as React.CSSProperties;
   return (
-    <div className={entering ? 'map entering' : 'map'} onMouseLeave={() => setTip(undefined)}>
+    <div className={entering ? 'map entering' : 'map'} style={around} onMouseLeave={() => setTip(undefined)}>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label="خريطة المسارات">
         <path className="river" d={draw(river)} />
         <g className="corridors">

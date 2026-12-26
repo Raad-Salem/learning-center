@@ -31,9 +31,10 @@ export function loadLesson(track: string, id: string): Promise<Lesson> {
 
 /** Goals a learner can pick on the home page, each an ordered trip across tracks. */
 export const routes: { id: string; name: string; why: string; tracks: string[] }[] = [
-  { id: 'apps', name: 'مواقع وتطبيقات React', why: 'من صفحة HTML حتى تطبيق موبايل متصل بقاعدة بيانات.', tracks: ['html', 'css', 'js', 'ts', 'react', 'native', 'sql'] },
-  { id: 'web', name: 'مواقع سريعة وظاهرة في البحث', why: 'بناء الصفحة ثم تحسين ظهورها وسرعتها.', tracks: ['html', 'css', 'js', 'xml', 'seo', 'react', 'perf'] },
-  { id: 'backend', name: 'الباك إند والبيانات', why: 'لغات الخادم، وقواعد البيانات، وتحمّل الضغط.', tracks: ['python', 'java', 'sql', 'xml', 'lb'] },
+  { id: 'apps', name: 'مواقع وتطبيقات React', why: 'من صفحة HTML حتى تطبيق موبايل متصل بقاعدة بيانات.', tracks: ['start', 'html', 'css', 'js', 'git', 'ts', 'react', 'native', 'sql'] },
+  { id: 'web', name: 'مواقع سريعة وظاهرة في البحث', why: 'بناء الصفحة ثم تحسين ظهورها وسرعتها.', tracks: ['start', 'html', 'css', 'js', 'git', 'seo', 'react', 'perf'] },
+  { id: 'backend', name: 'الباك إند والبيانات', why: 'لغات الخادم، وقواعد البيانات، وتحمّل الضغط.', tracks: ['start', 'python', 'git', 'sql', 'java', 'lb'] },
+  { id: 'data', name: 'Python والبيانات', why: 'أتمتة الأعمال المتكررة، وتحليل الأرقام، وسؤال قواعد البيانات.', tracks: ['start', 'python', 'sql', 'git'] },
   { id: 'network', name: 'الشبكات وCCNA', why: 'من تقسيم العناوين حتى توزيع الأحمال.', tracks: ['ccna', 'lb'] },
 ];
 

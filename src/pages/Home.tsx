@@ -11,9 +11,15 @@ import { streak } from '../lib/streak.ts';
 const TryIt = lazy(() => import('../components/TryIt.tsx'));
 
 const groups = [
-  { title: 'من أول صفحة إلى تطبيق كامل', note: 'ستة خطوط متصلة. امشِ فيها بالترتيب.', ids: ['html', 'css', 'js', 'ts', 'react', 'native'] },
-  { title: 'خطوط تتفرع منها', note: 'بيانات، وظهور في البحث، وسرعة، وتحمّل.', ids: ['sql', 'xml', 'seo', 'perf', 'lb'] },
-  { title: 'خطوط مستقلة', note: 'لا تحتاج شيئًا قبلها.', ids: ['python', 'java', 'ccna'] },
+  { title: 'الأساس، ويكفيك لتبدأ', note: 'خمسة خطوط يحتاجها كل من يبني للويب. امشِ فيها بالترتيب، ولا تنتظر أن تتقن خطًا لتنتقل إلى الذي بعده.', ids: ['start', 'html', 'css', 'js', 'git'] },
+  { title: 'ثم اختر اتجاهًا واحدًا', note: 'لا أحد يتقنها كلها. خذ ما يشبه العمل الذي تحبه، واترك الباقي بلا ندم.', ids: ['ts', 'react', 'native', 'python', 'sql', 'java', 'ccna'] },
+  { title: 'عندما يطلبها مشروعك', note: 'مهارات إضافية، تعرف وقتها عندما تحتاجها.', ids: ['seo', 'perf', 'lb', 'xml'] },
+];
+
+const doors = [
+  { to: '/t/start/what', title: 'لا أعرف شيئًا عن البرمجة', about: 'ثماني دقائق، وتشغّل أول برنامج لك. بلا تثبيت أي شيء.' },
+  { to: '/lab', title: 'أريد أن أجرّب كودًا الآن', about: 'مختبر آمن: اكتب، وشغّل، وشاهد النتيجة وشرح الخطأ بالعربي.' },
+  { to: '/challenges', title: 'أعرف الأساسيات وأريد أن أتمرّن', about: 'مهام قصيرة، والموقع يفحص حلك ويقول لك ما الناقص.' },
 ];
 
 /** The editor is the heaviest part of the site, so it loads when the learner scrolls near it. */
@@ -71,7 +77,7 @@ export function Home() {
             ) : (
               <Link className="button primary big" to={`/t/${first.id}/${nextOf(first, done)?.id ?? first.lessons[0]!.id}`}>ابدأ من أول محطة</Link>
             )}
-            <Link className="button big" to="/review">اختبر معلوماتك</Link>
+            {started ? <Link className="button big" to="/review">اختبر معلوماتك</Link> : <Link className="button big" to="/lab">جرّب كودًا الآن</Link>}
           </div>
         </div>
         <MetroMap route={route?.tracks} />
@@ -105,11 +111,17 @@ export function Home() {
               </dl>
             </section>
           ) : (
+            <>
+            <section className="doors">
+              <h2>من أين تبدأ؟</h2>
+              <ul>{doors.map((door) => <li key={door.to}><Link to={door.to}><strong>{door.title}</strong><span>{door.about}</span></Link></li>)}</ul>
+            </section>
             <section className="try-it">
               <h2>جرّب قبل أن تركب</h2>
               <p className="quiet">اكتب اسمك مكان «اكتب اسمك هنا»، ثم غيّر <code dir="ltr">gold</code> إلى <code dir="ltr">skyblue</code>. التذكرة تتغيّر أمامك.</p>
               <WhenNear><TryIt /></WhenNear>
             </section>
+            </>
           )}
           {groups.map((group) => (
             <section key={group.title} className="lines-group">
